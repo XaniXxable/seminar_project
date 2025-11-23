@@ -1,0 +1,47 @@
+{
+  "name": "Seminar ROS2 Fusion Dev",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "..",
+    "args": {
+      "USER_UID": "1000",
+      "USER_GID": "1000",
+      "USERNAME": "vscode"
+    }
+  },
+  "workspaceFolder": "/workspaces/seminar_project",
+  "remoteUser": "vscode",
+
+  "runArgs": [
+  "--net=host",
+  "--ipc=host",
+  "--privileged",
+  "--gpus=all",
+  "-e=DISPLAY",
+  "-v=/tmp/.X11-unix:/tmp/.X11-unix"
+  ],
+
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/common-utils:2": {}
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-iot.vscode-ros",
+        "ms-python.python",
+        "ms-python.vscode-pylance"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/workspaces/seminar_project/.venv/bin/python",
+        "terminal.integrated.defaultProfile.linux": "bash",
+            "terminal.integrated.profiles.linux": {
+                "bash": {
+                    "path": "/bin/bash"
+              }
+            }
+      }
+    }
+  }
+}
