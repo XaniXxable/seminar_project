@@ -1,1 +1,1 @@
-/opt/mavs/data/
+/workspaces/seminar_project/data

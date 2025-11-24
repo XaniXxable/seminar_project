@@ -87,6 +87,7 @@ ENV PATH="/usr/local/bin:${PATH}" \
 ARG USERNAME=vscode
 ARG USER_UID=1000
 ARG USER_GID=1000
+ARG WORKSPACE=/workspaces/seminar_project
 
 RUN groupadd --gid ${USER_GID} ${USERNAME} || true && \
     id -u ${USERNAME} >/dev/null 2>&1 || \
@@ -101,13 +102,15 @@ RUN chmod 755 /usr/local/bin/mavs_gui.sh
 ########################################
 # Workspace mount point
 ########################################
-RUN mkdir -p /workspaces/seminar_project && \
+RUN mkdir -p ${WORKSPACE} && \
     chown -R ${USERNAME}:${USERNAME} /workspaces
 
-WORKDIR /workspaces/seminar_project
+WORKDIR ${WORKSPACE}
 
 COPY --chown=${USERNAME}:${USERNAME} . .
 
 USER ${USERNAME}
+
+ENV BAG_PATH=${WORKSPACE}"/bags"
 
 CMD ["bash"]

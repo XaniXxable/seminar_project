@@ -1,0 +1,1 @@
+/workspaces/seminar_project/scripts

@@ -5,7 +5,7 @@ import launch_ros.actions
 def generate_launch_description():
     # some "global" parameters
     scene_file = "cube_scene.json"
-    veh_file = "mrzr4_tires_low_gear.json"
+    veh_file = "m915.json"
 
     env_params = {'env_params':
                 {"rain_rate": 10.0,
