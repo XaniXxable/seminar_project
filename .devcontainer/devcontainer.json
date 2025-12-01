@@ -13,12 +13,12 @@
   "remoteUser": "vscode",
 
   "runArgs": [
-  "--net=host",
-  "--ipc=host",
-  "--privileged",
-  "--gpus=all",
-  "-e=DISPLAY",
-  "-v=/tmp/.X11-unix:/tmp/.X11-unix"
+    "--net=host",
+    "--ipc=host",
+    "--privileged",
+    "--gpus=all",
+    "-e=DISPLAY",
+    "-v=/tmp/.X11-unix:/tmp/.X11-unix"
   ],
 
   "features": {
@@ -34,7 +34,12 @@
         "ms-python.vscode-pylance"
       ],
       "settings": {
-        "python.defaultInterpreterPath": "/workspaces/seminar_project/.venv/bin/python",
+        "python.defaultInterpreterPath": "/usr/bin/python3",
+        "remote.autoForwardPorts": false,
+        "settings": {
+            "python.terminal.activateEnvironment": false,
+            "python.terminal.activateEnvInCurrentTerminal": false
+        },
         "terminal.integrated.defaultProfile.linux": "bash",
             "terminal.integrated.profiles.linux": {
                 "bash": {
