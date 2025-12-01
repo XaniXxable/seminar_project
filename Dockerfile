@@ -1,11 +1,11 @@
 # syntax=docker/dockerfile:1
 
-FROM ros:humble-ros-base
+FROM ros:humble-ros-base AS base
 
 ########################################
 # Stage 1 — Build MAVS from source
 ########################################
-FROM ros:humble-ros-base AS mavs_builder
+FROM base AS mavs_builder
 
 SHELL ["/bin/bash", "-lc"]
 
@@ -33,7 +33,7 @@ RUN cd /opt/mavs && \
 ########################################
 # Stage 2 — Build mavs-ros2 workspace
 ########################################
-FROM ros:humble-ros-base AS ros_builder
+FROM base AS ros_builder
 
 SHELL ["/bin/bash", "-lc"]
 
@@ -61,21 +61,44 @@ RUN mkdir -p /opt/mavs_ws/src && \
 ########################################
 # Stage 3 — Final Runtime Image
 ########################################
-FROM ros:humble-ros-base
+FROM base AS runtime
 
 SHELL ["/bin/bash", "-lc"]
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
+    # Python & system basics
     python3 python3-pip python3-venv python3-tk \
     libx11-dev libjpeg-dev zlib1g-dev \
-    ros-humble-navigation2 ros-humble-nav2-bringup \
+    build-essential cmake pkg-config \
+    curl wget unzip \
+    # OpenCV (C++ + Python bindings)
+    libopencv-dev python3-opencv \
+    # Tile-service HTTP dependency
+    libcurl4-openssl-dev \
+    # ROS vision packages (cv_bridge / image_transport)
+    ros-humble-vision-opencv \
+    ros-humble-cv-bridge \
+    ros-humble-image-transport \
+    ros-humble-image-transport-plugins \
+    # Navigation + localization
+    ros-humble-navigation2 \
+    ros-humble-nav2-bringup \
     ros-humble-robot-localization \
+    # Visualization
+    ros-humble-rviz2 \
+    ros-humble-plotjuggler-ros \
+    # MAVS integration
+    ros-humble-ackermann-msgs \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=mavs_builder /usr/local /usr/local
 COPY --from=mavs_builder /opt/mavs /opt/mavs
 
 COPY --from=ros_builder /opt/mavs_ws /opt/mavs_ws
+
+# Ensure ROS + MAVS overlays are available in all sessions
+RUN echo 'source /opt/ros/$ROS_DISTRO/setup.bash' >> /root/.bashrc && \
+    echo 'source /opt/mavs_ws/install/setup.bash' >> /root/.bashrc
 
 ENV PATH="/usr/local/bin:${PATH}" \
     LD_LIBRARY_PATH="/usr/local/lib:${LD_LIBRARY_PATH}"
