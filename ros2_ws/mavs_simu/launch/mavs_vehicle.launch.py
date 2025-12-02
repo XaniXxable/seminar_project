@@ -1,11 +1,13 @@
 from launch import LaunchDescription
 import launch_ros.actions
+import os
+from ament_index_python.packages import get_package_share_directory
 
 
 def generate_launch_description():
     # some "global" parameters
     scene_file = "cube_scene.json"
-    veh_file = "m915.json"
+    veh_file = "amiga.json"
 
     env_params = {'env_params':
                 {"rain_rate": 10.0,
@@ -40,31 +42,6 @@ def generate_launch_description():
         emulate_tty=True
     )
 
-    mavs_camera = launch_ros.actions.Node(
-        package='mavs-ros2',
-        namespace='mavs',
-        executable='mavs_camera_node',
-        name='mavs_camera_node',
-        parameters=[
-            {'scene_file': scene_file},
-            {'vehicle_files': [veh_file]},
-            {'camera_type': "rgb"},
-            {'num_horizontal_pix': 480},
-            {'num_vertical_pix': 270},
-            {'horizontal_pixel_plane_size': 0.006222},
-            {'vertical_pixel_plane_size': 0.0035},
-            {'focal_length': 0.0035},
-            {'offset': [-10.0,0.0,1.0]},
-            {'orientation': [1.0, 0.0, 0.0, 0.0]},
-            {'render_shadows': True},
-            {'display': True},
-            {'update_rate_hz': 5.0},
-            env_params
-        ],
-        output='screen',
-        emulate_tty=True
-    )
-
     mavs_lidar = launch_ros.actions.Node(
             package='mavs-ros2',
             namespace='mavs',
@@ -85,23 +62,6 @@ def generate_launch_description():
             emulate_tty=True
         )
 
-    mavs_radar = launch_ros.actions.Node(
-            package='mavs-ros2',
-            namespace='mavs',
-            executable='mavs_radar_node',
-            name='mavs_radar_node',
-            parameters=[
-                {'scene_file': scene_file},
-                {'offset': [2.0,0.0,0.5]},
-                {'orientation': [1.0, 0.0, 0.0, 0.0]},
-                {'display': True},
-                {'update_rate_hz': 50.0},
-                {'vehicle_files': [veh_file]},
-                env_params
-            ],
-            output='screen',
-            emulate_tty=True
-        )
 
     mavs_gps = launch_ros.actions.Node(
             package='mavs-ros2',
@@ -123,26 +83,80 @@ def generate_launch_description():
             emulate_tty=True
         )
 
-    mavs_aggregator = launch_ros.actions.Node(
-        package='mavs-ros2',
-        namespace='mavs',
-        executable='mavs_pose_aggregator_node',
-        name='mavs_aggregator_node',
-        parameters=[
-                {'num_vehicles': 1}
-            ],
-        remappings=[
-                (('/mavs000/anim_poses'), '/mavs/anim_poses')
-            ],
+    cfg_local = os.path.join(
+        get_package_share_directory("mavs_simu"),
+        "config",
+        "ekf_local.yaml",
+    )
+    ekv_uno_node = launch_ros.actions.Node(
+            package='robot_localization',
+            executable='ekf_node',
+            name='ekf_local',
+            output='screen',
+            parameters=[cfg_local],
+            remappings=[('/odometry/filtered', '/odometry/local')]
+        )
+
+    cfg_navsat = os.path.join(
+        get_package_share_directory("mavs_simu"),
+        "config",
+        "navsat.yaml",
+    )
+    navsat_transform_node = launch_ros.actions.Node(
+            package='robot_localization',
+            executable='navsat_transform_node',
+            name='navsat_transform',
+            output='screen',
+            parameters=[cfg_navsat]
+        )
+    
+    cfg_global = os.path.join(
+        get_package_share_directory("mavs_simu"),
+        "config",
+        "ekf_global.yaml",
+    )
+    ekv_duo_node = launch_ros.actions.Node(
+            package='robot_localization',
+            executable='ekf_node',
+            name='ekf_global',
+            output='screen',
+            parameters=[cfg_global],
+            remappings=[('/odometry/filtered', '/odometry/global')]
+        )
+
+    base_to_imu_tf = launch_ros.actions.Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='base_to_imu_tf',
         output='screen',
-        emulate_tty=True
+        arguments=[
+            '0', '0', '0',       # translation x y z
+            '0', '0', '0',       # rotation roll pitch yaw
+            'base_link',         # parent frame
+            'imu_link'           # child frame
+        ]
+    )
+
+    map_to_odom_tf = launch_ros.actions.Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='map_to_odom_tf',
+        output='screen',
+        arguments=[
+            '0', '0', '0',
+            '0', '0', '0',
+            'map',
+            'odom'
+        ]
     )
 
     return LaunchDescription([
         mavs_vehicle,
-        # mavs_camera,
-        # mavs_lidar,
-        # mavs_radar,
+        mavs_lidar,
         mavs_gps,
-        # mavs_aggregator
+        ekv_uno_node,
+        navsat_transform_node,
+        ekv_duo_node,
+        base_to_imu_tf,
+        map_to_odom_tf
     ])
