@@ -1,0 +1,177 @@
+\documentclass[a4paper,11pt]{article}
+
+% --- Packages ---
+\usepackage[utf8]{inputenc}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows, positioning}
+
+% --- Code Listing Style ---
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% --- Title Info ---
+\title{\textbf{Context-Aware Robot Localization in MAVS}\\ \large Using OpenStreetMap and Sensor Fusion}
+\author{Documentation}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+This document outlines the architecture for integrating the MAVS simulation environment with OpenStreetMap (OSM) data. The goal is to achieve context-aware localization by fusing simulated GPS/IMU data and matching the estimated state to an OSM street graph. This allows the robot to extract topological features (street edges) and track historical traversal efficiently.
+\end{abstract}
+
+\tableofcontents
+\vspace{1cm}
+\hrule
+\vspace{1cm}
+
+\section{System Architecture}
+
+The system is composed of three primary layers: \textbf{Simulation}, \textbf{State Estimation}, and \textbf{Contextualization}.
+
+\vspace{0.5cm}
+
+% --- TIKZ DIAGRAM ---
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=2cm]
+
+% Defined Styles with align=center to fix the line break error
+\tikzstyle{block} = [rectangle, rounded corners, minimum width=3cm, minimum height=1cm, text centered, align=center, draw=black]
+\tikzstyle{database} = [cylinder, shape border rotate=90, draw, minimum height=1.5cm, minimum width=1.5cm, shape aspect=0.25, align=center]
+
+% Nodes
+\node (mavs) [block, fill=blue!10] {\textbf{MAVS Simulation} \\ (Physic Engine)};
+\node (ekf) [block, fill=green!10, below of=mavs, yshift=-1.5cm] {\textbf{Robot Localization} \\ (EKF Node)};
+\node (osm) [block, fill=orange!10, below of=ekf, yshift=-1.5cm] {\textbf{OSM Map Matcher} \\ (Python Node)};
+\node (db) [database, fill=gray!10, right of=osm, xshift=4cm] {\textbf{History DB} \\ (SQL)};
+
+% Arrows
+\draw [->, thick] (mavs) -- node[anchor=west] {\texttt{/mavs/gps}, \texttt{/mavs/imu}} (ekf);
+\draw [->, thick] (ekf) -- node[anchor=west] {\texttt{/odometry/filtered}} (osm);
+\draw [->, dashed] (osm) -- node[anchor=south] {Log Visit} (db);
+\draw [->, dashed] (db) -- node[anchor=north] {Context Query} (osm);
+
+\end{tikzpicture}
+\caption{Data Flow Architecture: From Raw Sensors to Contextual Data}
+\label{fig:arch}
+\end{figure}
+
+\section{Data Strategy: Graph vs. Grid}
+
+To meet the dual requirements of feature extraction and history tracking, a hybrid data approach is utilized.
+
+\subsection{Map Storage (The Graph)}
+The map is stored as a \textbf{Graph Topology} (Nodes and Edges) rather than a hexagonal grid.
+\begin{itemize}
+    \item \textbf{Reasoning:} Streets are vectors. A hexagon grid approximates geometry (creating "staircases"), whereas a graph maintains exact curvature and connectivity (topology).
+    \item \textbf{Implementation:} Data is extracted via \texttt{osmnx} and stored in PostGIS or an in-memory NetworkX graph.
+\end{itemize}
+
+\subsection{History Tracking}
+History is tracked by tagging graph edges.
+\begin{itemize}
+    \item \textbf{Method:} Map Matching aligns the robot's GPS coordinate to the nearest \texttt{Edge\_ID}.
+    \item \textbf{Storage:} A relational table links \texttt{Traversals} to \texttt{Edge\_IDs}.
+\end{itemize}
+
+\section{ROS2 Implementation Details}
+
+\subsection{1. Sensor Fusion Layer}
+We utilize the \texttt{robot\_localization} package to fuse the noisy sensor data from MAVS.
+
+\begin{itemize}
+    \item \textbf{Input Topics:}
+    \begin{itemize}
+        \item \texttt{/mavs/gps} (sensor\_msgs/NavSatFix)
+        \item \texttt{/mavs/imu} (sensor\_msgs/Imu)
+    \end{itemize}
+    \item \textbf{Node:} \texttt{ekf\_node} (Extended Kalman Filter)
+    \item \textbf{Output:} \texttt{/odometry/filtered} (smooth local coordinates)
+\end{itemize}
+
+\subsection{2. Map Matching Node (Python)}
+A custom ROS2 node acts as the bridge between the EKF state and the OSM database.
+
+\begin{lstlisting}[language=Python, caption=Core Logic for Map Matching Node]
+import osmnx as ox
+
+# Load Graph (Manhattan example)
+G = ox.graph_from_point((lat, lon), dist=1000, network_type='drive')
+
+def on_odometry_msg(msg):
+    # 1. Convert Local Odometry (X,Y) -> Global (Lat, Lon)
+    # (Requires reference origin from navsat_transform)
+    lat, lon = local_to_global(msg.pose.position)
+    
+    # 2. Find Nearest Edge
+    # Returns the source and target node IDs of the street
+    u, v, key = ox.nearest_edges(G, X=lon, Y=lat)
+    
+    # 3. Extract Context
+    street_data = G[u][v][key]
+    print(f"Current Street: {street_data.get('name')}")
+    print(f"Speed Limit: {street_data.get('maxspeed')}")
+\end{lstlisting}
+
+\section{Database Schema}
+
+To persist the history of which edges have been travelled, we use the following relational schema (SQL).
+
+\begin{lstlisting}[language=SQL, caption=History Tracking Schema]
+-- The Static Map Data (Simplified)
+CREATE TABLE edges (
+    edge_id SERIAL PRIMARY KEY,
+    osm_id BIGINT,
+    name VARCHAR(255),
+    geometry GEOMETRY(LineString, 4326)
+);
+
+-- The Dynamic History
+CREATE TABLE traversal_log (
+    log_id SERIAL PRIMARY KEY,
+    edge_id INTEGER REFERENCES edges(edge_id),
+    visit_timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    velocity_at_visit FLOAT
+);
+\end{lstlisting}
+
+\section{Future Work: Visual Localization}
+If GPS becomes unavailable in the MAVS simulation, the system will switch to \textbf{LiDAR-based AMCL}.
+\begin{enumerate}
+    \item Convert OSM XML to \texttt{.pgm} occupancy grid (Buildings = Obstacles).
+    \item Subscribe to \texttt{/mavs/lidar}.
+    \item Monte Carlo Localization matches LiDAR scans to OSM building footprints.
+\end{enumerate}
+
+\end{document}
