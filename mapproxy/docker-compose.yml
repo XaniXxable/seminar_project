@@ -1,0 +1,16 @@
+version: '3.0'
+
+services:
+  valhalla:
+    # Corrected image path:
+    image: ghcr.io/gis-ops/docker-valhalla/valhalla:latest
+    container_name: valhalla
+    ports:
+      - "8002:8002"
+    environment:
+      - tile_urls=https://download.geofabrik.de/europe/austria-latest.osm.pbf
+      - build_admins=True
+      - build_time_zones=True
+      - serve_tiles=True
+    volumes:
+      - ./valhalla_data:/custom_files
