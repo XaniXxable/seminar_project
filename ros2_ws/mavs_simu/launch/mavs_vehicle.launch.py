@@ -36,6 +36,9 @@ def generate_launch_description():
             {'imu_accel_noise_magnitude': 0.3},
             {'imu_magnet_noise_offset': 0.0},
             {'imu_magnet_noise_magnitude': 0.0},
+            {'gps_init_lat': 47.0707},
+            {'gps_init_lon': 15.4395},
+            {'gps_init_alt': 350.0},
             env_params
         ],
         output='screen',
@@ -77,6 +80,9 @@ def generate_launch_description():
                 {'update_rate_hz': 1.0},
                 {"publish_gps": True},
                 {'vehicle_files': [veh_file]},
+                {'gps_init_lat': 47.0707},
+                {'gps_init_lon': 15.4395},
+                {'gps_init_alt': 350.0},
                 env_params
             ],
             output='screen',
