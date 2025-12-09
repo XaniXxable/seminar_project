@@ -1,0 +1,17 @@
+{
+  "mjolnir": {
+    "tile_dir": "/custom_files/valhalla_tiles"
+  },
+  "tile_path": "/custom_files/valhalla_tiles",
+  "additional_data": {
+    "local_tile_server": {
+      "enabled": true,
+      "tile_url": "http://localhost:8002/tiles/{z}/{x}/{y}.mvt"
+    }
+  },
+  "httpd": {
+    "service": {
+      "listen": "tcp://0.0.0.0:8002"
+    }
+  }
+}
