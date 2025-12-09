@@ -26,6 +26,9 @@ class ValhallaMapMatcher(Node):
         self.last_y = None
 
     def gps_callback(self, msg):
+        msg.latitude = 47.05961087447362
+        msg.longitude = 15.459039031969535
+
         point = {"lat": msg.latitude, "lon": msg.longitude}
         self.gps_buffer.append(point)
 
@@ -37,15 +40,15 @@ class ValhallaMapMatcher(Node):
         # Trigger map matching when vehicle moved ~1 meter
         x = msg.pose.pose.position.x
         y = msg.pose.pose.position.y
-        print(x, y)
+
         if self.last_x is None:
             self.last_x, self.last_y = x, y
             return
 
-        dist = math.sqrt((x - self.last_x)**2 + (y - self.last_y)**2)
-        if dist > 1.0:  # threshold
-            self.last_x, self.last_y = x, y
-            self.run_map_matching()
+        # dist = math.sqrt((x - self.last_x)**2 + (y - self.last_y)**2)
+    # if dist > 1.0:  # threshold
+        self.last_x, self.last_y = x, y
+        self.run_map_matching()
 
     def run_map_matching(self):
         if len(self.gps_buffer) < 2:
@@ -73,6 +76,9 @@ class ValhallaMapMatcher(Node):
         path_msg.header.frame_id = "map"
         path_msg.header.stamp = self.get_clock().now().to_msg()
 
+        print("response: ")
+        print(result)
+        
         for p in result["matched_points"]:
             ps = PoseStamped()
             ps.header = path_msg.header
