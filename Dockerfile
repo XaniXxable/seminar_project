@@ -85,10 +85,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-humble-nav2-bringup \
     ros-humble-robot-localization \
     # Visualization
-    ros-humble-rviz2 \
+    ros-humble-rviz-satellite \
     ros-humble-plotjuggler-ros \
+    ros-humble-rviz2 \
     # MAVS integration
-    ros-humble-ackermann-msgs \
+    ros-humble-ackermann-msgs
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=mavs_builder /usr/local /usr/local

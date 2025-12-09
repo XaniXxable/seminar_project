@@ -1,4 +1,4 @@
-version: '3.0'
+version: "3.0"
 
 services:
   valhalla:
@@ -14,3 +14,4 @@ services:
       - serve_tiles=True
     volumes:
       - ./valhalla_data:/custom_files
+      - ./valhalla.json:/config/valhalla.json
