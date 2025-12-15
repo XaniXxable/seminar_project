@@ -13,7 +13,7 @@ class ValhallaVisualizer(Node):
     def __init__(self):
         super().__init__('valhalla_visualizer')
 
-        self.gps_history = []          # list of dicts {"lat": ..., "lon": ...}
+        self.gps_history = []
         self.max_history = 20          # last 20 fixes
         self.create_subscription(NavSatFix, '/simulated_gps_route', self.gps_callback, 10)
 
@@ -40,7 +40,6 @@ class ValhallaVisualizer(Node):
 
 
     def query_and_publish_edges(self):
-        # Not enough points yet to query Valhalla
         if len(self.gps_history) < 2:
             return
 
@@ -96,7 +95,7 @@ class ValhallaVisualizer(Node):
                 if not shape_enc:
                     continue
 
-                # De-duplicate by encoded shape string
+                # De-duplicate
                 if shape_enc in seen_shapes:
                     continue
                 seen_shapes.add(shape_enc)
@@ -135,8 +134,7 @@ class ValhallaVisualizer(Node):
                 marker.lifetime.sec = 0
                 marker.lifetime.nanosec = 0
 
-                marker.scale.x = 0.1  # thinner than main edges
-                # cyan-ish color for locate candidates
+                marker.scale.x = 0.1 
                 marker.color = ColorRGBA(r=0.0, g=1.0, b=1.0, a=0.8)
 
                 for x_local, y_local in local_points:
@@ -144,7 +142,7 @@ class ValhallaVisualizer(Node):
 
                 marker_array.markers.append(marker)
 
-        # 2) Draw the road as LINE_STRIP (only edges belonging to our way)
+        # Draw the road (only edges belonging to our way)
         for edge in trace_edges:
             way_id = edge.get('way_id')
 
@@ -194,7 +192,7 @@ class ValhallaVisualizer(Node):
 
             marker_array.markers.append(marker)
 
-        # 3) Draw snapped robot locations as SPHERE_LIST from matched_points
+        # Draw snapped robot locations from matched_points
         snapped_history_points = []
         last_snap_xy = None
 
@@ -227,7 +225,7 @@ class ValhallaVisualizer(Node):
             snapped_history_points.append((x_local, y_local))
             last_snap_xy = (x_local, y_local)
 
-        # 3a) (optional) history of snapped positions as SPHERE_LIST
+        # history of snapped positions
         if snapped_history_points:
             history_marker = Marker()
             history_marker.header.frame_id = "map"
@@ -251,7 +249,7 @@ class ValhallaVisualizer(Node):
 
             marker_array.markers.append(history_marker)
 
-        # 3b) current robot position as a single SPHERE marker (overwrites every time)
+        # current robot position (overwrites every time)
         if last_snap_xy is not None:
             x_local, y_local = last_snap_xy
 
@@ -294,7 +292,6 @@ class ValhallaVisualizer(Node):
         gps_marker.scale.y = 0.5
         gps_marker.scale.z = 0.5
 
-        # Red = raw GPS reported by robot
         gps_marker.color = ColorRGBA(r=1.0, g=0.0, b=0.0, a=1.0)
 
         for s in shape:
@@ -339,7 +336,6 @@ class ValhallaVisualizer(Node):
 
         Returns: (x_local, y_local) of the snapped point along this edge in the local 'map' frame.
         """
-        # Convert to local coordinates first
         local_pts = []
         for lat, lon in edge_shape_latlon:
             x, y = self.lonlat_to_local(lon, lat)
@@ -363,10 +359,8 @@ class ValhallaVisualizer(Node):
             total_len += L
 
         if total_len == 0.0:
-            # Degenerate edge, just use first point
             return local_pts[0]
 
-        # Clamp distance_along_edge to [0,1]
         t = max(0.0, min(1.0, distance_along_edge))
         target_len = t * total_len
 
@@ -386,7 +380,6 @@ class ValhallaVisualizer(Node):
                 return x_snap, y_snap
             acc += seg_len
 
-        # If something goes wrong with floating point, return last point
         return local_pts[-1]
 
 

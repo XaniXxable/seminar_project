@@ -21,28 +21,23 @@ class RouteGpsSimulator(Node):
     def __init__(self):
         super().__init__('route_gps_simulator')
 
-        # ---- ROS publisher ----
         self.pub = self.create_publisher(NavSatFix, '/simulated_gps_route', 10)
 
-        # ---- Valhalla config ----
         self.base_url = "http://localhost:8002"
         self.route_url = f"{self.base_url}/route"
 
-        # Start / end for the route (near your existing coordinates)
         self.start_lat = 47.059890
         self.start_lon = 15.459132
         self.end_lat = 47.060324
         self.end_lon = 15.460478
 
-        # ---- simulation parameters ----
-        self.update_rate_hz = 2.0        # GPS frequency
+        self.update_rate_hz = 2.0 
         self.speed_mps = 1.0             # robot "speed" along route
-        self.noise_std_lat = 2e-5        # noise in lat
-        self.noise_std_lon = 2e-5        # noise in lon
+        self.noise_std_lat = 2e-5
+        self.noise_std_lon = 2e-5 
 
-        # ---- route state ----
-        self.route_latlon = []   # list[(lat, lon)]
-        self.route_seg_len = []  # per-segment lengths [m]
+        self.route_latlon = []
+        self.route_seg_len = []
         self.route_total_len = 0.0
 
         # Build route once
@@ -55,14 +50,11 @@ class RouteGpsSimulator(Node):
         # distance travelled along route [0, route_total_len]
         self.s = 0.0
 
-        # Timer for publishing
         self.timer = self.create_timer(1.0 / self.update_rate_hz, self.timer_callback)
 
         self.get_logger().info(
             f"Route GPS simulator started. Route length ~{self.route_total_len:.1f} m"
         )
-
-    # ---------- Valhalla route + geometry ----------
 
     def _build_route(self):
         """
@@ -84,7 +76,6 @@ class RouteGpsSimulator(Node):
             return
 
         try:
-            # Valhalla classic JSON: trip -> legs[0] -> shape
             shape_enc = resp["trip"]["legs"][0]["shape"]
         except Exception as e:
             self.get_logger().error(f"Unexpected /route response format: {e} / {resp}")
@@ -109,24 +100,18 @@ class RouteGpsSimulator(Node):
 
         self.route_total_len = total
 
-    # ---------- timer: move along route and publish NavSatFix ----------
-
     def timer_callback(self):
         if self.route_total_len <= 0.0:
-            return  # nothing to do
+            return
 
-        # advance distance
         dt = 1.0 / self.update_rate_hz
         self.s += self.speed_mps * dt
 
-        # loop back at end of route
         if self.s > self.route_total_len:
             self.s -= self.route_total_len
 
-        # interpolate position on route at distance s
         lat_true, lon_true = self._interpolate_route(self.s)
 
-        # add GPS noise
         lat_noisy = lat_true + random.gauss(0.0, self.noise_std_lat)
         lon_noisy = lon_true + random.gauss(0.0, self.noise_std_lon)
 
@@ -152,7 +137,6 @@ class RouteGpsSimulator(Node):
 
         self.pub.publish(msg)
 
-    # ---------- helpers ----------
 
     def _interpolate_route(self, s):
         """
