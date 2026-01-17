@@ -89,8 +89,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-humble-plotjuggler-ros \
     ros-humble-rviz2 \
     # MAVS integration
-    ros-humble-ackermann-msgs
-    && rm -rf /var/lib/apt/lists/*
+    ros-humble-ackermann-msgs && rm -rf /var/lib/apt/lists/*
 
 COPY --from=mavs_builder /usr/local /usr/local
 COPY --from=mavs_builder /opt/mavs /opt/mavs
