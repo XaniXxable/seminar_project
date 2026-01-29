@@ -1,5 +1,6 @@
 import math
-from dataclasses import dataclass
+import numpy as np
+from dataclasses import dataclass, asdict
 from typing import Any, Dict, List, Optional, Tuple
 
 import polyline
@@ -9,7 +10,9 @@ from rclpy.node import Node
 from sensor_msgs.msg import NavSatFix
 from geometry_msgs.msg import PoseWithCovarianceStamped
 from pyproj import CRS, Transformer
-
+from pathlib import Path
+import json
+import os
 
 @dataclass
 class SnapFrame:
@@ -19,13 +22,58 @@ class SnapFrame:
     ty: float
     nx: float
     ny: float
+    
 
+@dataclass
+class SnapParameters:
+    amb: bool
+    snap: SnapFrame
+    gps_x: float
+    gps_y: float
+    snap_lat: float
+    snap_lon: float
+    origin_x_utm: float
+    origin_y_utm: float
+    edge_index: int
+    dist_along: float
+    sigma_gps: float
+    sigma_match: float
+    sigma_map: float
+    sigma_perp: float
+    sigma_par: float
+    d_best: float
+    gap: float
+    dists_sorted: List[float]
+    rxx: float
+    rxy: float
+    ryy: float
+    inflation: float
+    ts_unix_ns: int
+    
+    def to_dict(self) -> Dict[str, str]:
+        return asdict(self)
+
+    def append_jsonl(self, file_path: Path) -> None:
+        if not file_path.parent.exists():
+            raise FileNotFoundError(f"Folder does not exist {file_path.parent}")
+
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+
+        record = self.to_dict()
+        line = json.dumps(record, ensure_ascii=False) + "\n"
+        with file_path.open("a", encoding="utf-8") as f:
+            f.write(line)
+            f.flush()
+            os.fsync(f.fileno())  # best-effort durability
 
 class ValhallaVisualizer(Node):
     _EPS = 1e-9
 
     def __init__(self):
         super().__init__("valhalla_map_snap_publisher")
+
+        self._save_loc = Path.cwd().joinpath("resources/output/snapping_tool.jsonl")
+        self._save_loc.parent.mkdir(exist_ok=True)
 
         # --- Topics ---
         self.gps_topic = "/simulated_gps_route"
@@ -58,8 +106,16 @@ class ValhallaVisualizer(Node):
         self.sigma_par_factor = 5.0       # sigma_par = max(min, factor*sigma_perp)
         self.sigma_gps_fallback = 2.0     # used if NavSatFix covariance is missing/zero
 
-         # --- Ambiguous logic ---
+         # --- GPS uncertainty handling ---
+        self.sigma_gps_default = 6.0          # m, fallback when covariance unknown/zero
+        self.sigma_match_floor = 4.0          # m, never trust snap more than this
+        self.sigma_gps_std = self.sigma_gps_default  # updated per-fix
+        self.R_gps_xy = np.diag([self.sigma_gps_default**2,
+                                 self.sigma_gps_default**2])
+
+        # --- Ambiguous logic ---
         self.hard_tie_tol_m = 0.05      # treat as equal if within 5 cm
+        self.hard_tie_rel = 0.1
         self.soft_gap_m = 1.0          # “small gap” region
         self.sigma_penalty = 3.0       # used for soft ambiguity
 
@@ -71,6 +127,7 @@ class ValhallaVisualizer(Node):
         crs_wgs84 = CRS.from_epsg(4326)
         crs_utm = CRS.from_epsg(32633)
         self.transformer = Transformer.from_crs(crs_wgs84, crs_utm, always_xy=True)
+        self.transformer_inv = Transformer.from_crs(crs_utm, crs_wgs84, always_xy=True)
 
         self.origin_x_utm: Optional[float] = None
         self.origin_y_utm: Optional[float] = None
@@ -84,6 +141,7 @@ class ValhallaVisualizer(Node):
         self.create_timer(self.timer_period_s, self.query_and_publish_edges)
 
     def gps_callback(self, msg: NavSatFix):
+        self._update_gps_uncertainty_from_fix(msg)
         self._last_gps_stamp = msg.header.stamp
         self._last_navsat = msg
         self.gps_history.append({"lat": float(msg.latitude), "lon": float(msg.longitude)})
@@ -168,7 +226,7 @@ class ValhallaVisualizer(Node):
             self.get_logger().warn("Failed to compute snapped pose.")
             return
 
-        cand_loc = locate[0] if isinstance(locate, list) and locate else {}
+        cand_loc = locate[-1] if isinstance(locate, list) and locate else {}
         cand_edges = cand_loc.get("edges", []) if isinstance(cand_loc, dict) else []
 
         sigma_gps = self._sigma_gps_from_navsat(self._last_navsat) if self._last_navsat else self.sigma_gps_fallback
@@ -182,6 +240,18 @@ class ValhallaVisualizer(Node):
         sigma_par = max(self.sigma_par_min, self.sigma_par_factor * sigma_perp)
 
         rxx, rxy, ryy = self._xy_cov_from_tn(snap.tx, snap.ty, snap.nx, snap.ny, sigma_par, sigma_perp)
+        
+        # Inflate the snap measurement covariance when the map match is unreliable (ambiguous candidates or edge-endpoint snap),
+        # so the EKF downweights this correction instead of trusting it as strongly as a confident match.
+        inflation = 1.0
+        if gap <= 0.0 or sigma_match >= (0.9 * self.sigma_match_ambiguous):
+            inflation *= 25.0
+        if dist_along <= 0.01 or dist_along >= 0.99:
+            inflation *= 50.0
+        rxx *= inflation
+        rxy *= inflation
+        ryy *= inflation
+        
         cov6 = self._build_pose_covariance_6x6(rxx, rxy, ryy)
 
         msg = PoseWithCovarianceStamped()
@@ -195,8 +265,29 @@ class ValhallaVisualizer(Node):
 
         self.snap_pose_pub.publish(msg)
 
-        self._log_uncertainty(
+        gps_lon = float(self._last_navsat.longitude)
+        gps_lat = float(self._last_navsat.latitude)
+        gps_x, gps_y = self.lonlat_to_local(gps_lon, gps_lat)
+        snap_lat, snap_lon = self.local_to_lonlat(snap.x, snap.y)
+        
+        ts_sec = int(self._last_gps_stamp.sec)
+        ts_nsec = int(self._last_gps_stamp.nanosec)
+        ts_unix_ns = ts_sec * 1_000_000_000 + ts_nsec
+        
+        hard_tie_abs = (len(dists_sorted) > 1) and (gap <= self.hard_tie_tol_m)
+        hard_tie_rel = (len(dists_sorted) > 1) and (gap / max(d_best, self._EPS) <= self.hard_tie_rel)
+        hard_tie = hard_tie_abs or hard_tie_rel
+        ambiguous = hard_tie or (sigma_match >= self.sigma_match_ambiguous - 1e-9)
+
+        snap_param = SnapParameters(
+            amb=ambiguous,
             snap=snap,
+            origin_x_utm=self.origin_x_utm,
+            origin_y_utm=self.origin_y_utm,
+            gps_x=gps_x,
+            gps_y=gps_y,
+            snap_lat=snap_lat,
+            snap_lon=snap_lon,
             edge_index=edge_index,
             dist_along=dist_along,
             sigma_gps=sigma_gps,
@@ -210,7 +301,12 @@ class ValhallaVisualizer(Node):
             rxx=rxx,
             rxy=rxy,
             ryy=ryy,
+            inflation=inflation,
+            ts_unix_ns=ts_unix_ns,
         )
+        snap_param.append_jsonl(self._save_loc)
+        self._log_uncertainty(snap_param=snap_param)
+
 
     def _sigma_gps_from_navsat(self, msg: NavSatFix) -> float:
         try:
@@ -304,18 +400,21 @@ class ValhallaVisualizer(Node):
         d_best = dists[0]
         d_second = dists[1] if len(dists) > 1 else float("inf")
         gap = d_second - d_best
+        rel_gap = gap / max(d_best, self._EPS)
 
         # If only one unique candidate, treat as unambiguous
         if len(dists) == 1:
             sigma_match = max(0.5, 0.5 * d_best)
+            self.get_logger().info("Only on candidate.")
             return float(sigma_match), float(d_best), float("inf"), dists
 
-        if abs(gap) <= self.hard_tie_tol_m:
+        if abs(gap) <= self.hard_tie_tol_m or rel_gap <= self.hard_tie_rel:
+            self.get_logger().info("Gap it to small.")
             return float(self.sigma_match_ambiguous), float(d_best), float(gap), dists
 
-        eps = 1e-6
-        conf = max(0.0, min(1.0, gap / (gap + d_best + eps)))
-        sigma_base = max(0.5, 0.5 * d_best)
+        conf = max(0.0, min(1.0, gap / (gap + d_best + self._EPS)))
+        self.get_logger().info(f"Confident: {(conf)*100:.3f}%.")
+        sigma_base = max(float(self.sigma_match_floor), float(self.sigma_gps_std))
         sigma_match = sigma_base + (1.0 - conf) * self.sigma_penalty
         return float(sigma_match), float(d_best), float(gap), dists
 
@@ -449,24 +548,17 @@ class ValhallaVisualizer(Node):
 
         return float(x_utm - self.origin_x_utm), float(y_utm - self.origin_y_utm)
 
+    def local_to_lonlat(self, x_local: float, y_local: float) -> Tuple[float, float]:
+        if self.origin_x_utm is None or self.origin_y_utm is None:
+            raise RuntimeError("Origin not initialized yet; cannot convert local->latlon")
 
-    def _log_uncertainty(
-        self,
-        snap: SnapFrame,
-        edge_index: int,
-        dist_along: float,
-        sigma_gps: float,
-        sigma_match: float,
-        sigma_map: float,
-        sigma_perp: float,
-        sigma_par: float,
-        d_best: float,
-        gap: float,
-        dists_sorted: List[float],
-        rxx: float,
-        rxy: float,
-        ryy: float,
-    ) -> None:
+        x_utm = float(self.origin_x_utm + x_local)
+        y_utm = float(self.origin_y_utm + y_local)
+
+        lon, lat = self.transformer_inv.transform(x_utm, y_utm)
+        return float(lat), float(lon)
+
+    def _log_uncertainty(self, snap_param: SnapParameters) -> None:
         
         def fmt_vec2(x: float, y: float, w: int = 7, p: int = 3) -> str:
             return f"({x:{w}.{p}f},{y:{w}.{p}f})"
@@ -488,35 +580,77 @@ class ValhallaVisualizer(Node):
         def fmt_R(rxx_: float, rxy_: float, ryy_: float, w: int = 8, p: int = 2) -> str:
             return f"[[{rxx_:{w}.{p}f},{rxy_:{w}.{p}f}],[{rxy_:{w}.{p}f},{ryy_:{w}.{p}f}]]"
         
+        snap = snap_param.snap
         x = snap.x
         y = snap.y
         tx = snap.tx
         ty = snap.ty
         nx = snap.nx
         ny = snap.ny
-        hard_tie = (len(dists_sorted) > 1) and (abs(gap) <= self.hard_tie_tol_m)
-        ambiguous = hard_tie or (sigma_match >= self.sigma_match_ambiguous - 1e-9)
-        # If you store raw candidate count in the frame, log it; otherwise show '?'.
-        uniq_cands_str = f"{len(dists_sorted):<2d}"
+        uniq_cands_str = f"{len(snap_param.dists_sorted):<2d}"
 
-        status = "AMB" if ambiguous else "OK "
+        status = "AMB" if snap_param.amb else "OK "
 
         msg = (
-            f"map_snap[{status}] \n"
-            f"edge={edge_index:>2d}  along={dist_along:5.3f}  \n"
-            f"snap={fmt_vec2(x, y)}  \n"
-            f"t={fmt_vec2(tx, ty)}  \n"
-            f"n={fmt_vec2(nx, ny)}  \n"
-            f"cands={uniq_cands_str}  \n"
-            f"d0={fmt_scalar(d_best, w=6, p=2)}  gap={fmt_scalar(gap, w=6, p=2)}  \n"
-            f"sig(gps/match/map)={sigma_gps:4.2f}/{sigma_match:4.2f}/{sigma_map:4.2f}  \n"
-            f"sig(perp/par)={sigma_perp:5.2f}/{sigma_par:5.2f}  \n"
-            f"top={fmt_list(dists_sorted, p=2, max_n=5)}  \n"
-            f"Rxy={fmt_R(rxx, rxy, ryy)}\n"
+            f"\nmap_snap[{status}] \n"
+            f"\tedge={snap_param.edge_index:>2d}  along={snap_param.dist_along:5.3f}  \n"
+            f"\tsnap={fmt_vec2(x, y)}  \n"
+            f"\tt={fmt_vec2(tx, ty)}  \n"
+            f"\tn={fmt_vec2(nx, ny)}  \n"
+            f"\tcands={uniq_cands_str}  \n"
+            f"\td0={fmt_scalar(snap_param.d_best, w=6, p=2)}  gap={fmt_scalar(snap_param.gap, w=6, p=2)}  \n"
+            f"\tsig(gps/match/map)={snap_param.sigma_gps:4.2f}/{snap_param.sigma_match:4.2f}/{snap_param.sigma_map:4.2f}  \n"
+            f"\tsig(perp/par)={snap_param.sigma_perp:5.2f}/{snap_param.sigma_par:5.2f}  \n"
+            f"\ttop={fmt_list(snap_param.dists_sorted, p=2, max_n=5)}  \n"
+            f"\tRxy={fmt_R(snap_param.rxx, snap_param.rxy, snap_param.ryy)}\n"
         )
 
         self.get_logger().info(msg)
 
+        
+    def _update_gps_uncertainty_from_fix(self, msg: NavSatFix) -> None:
+        """
+        Updates:
+        - self.R_gps_xy (2x2) in m^2
+        - self.sigma_gps_std (scalar) in m (isotropic equivalent)
+        based on NavSatFix.position_covariance (if available).
+        """
+        # If no fix, keep conservative default (or you can choose to skip using this measurement)
+        if msg.status.status < 0:
+            self.R_gps_xy = np.diag([self.sigma_gps_default**2, self.sigma_gps_default**2])
+            self.sigma_gps_std = self.sigma_gps_default
+            return
+
+        cov_type = int(msg.position_covariance_type)
+        C = np.array(msg.position_covariance, dtype=float).reshape(3, 3)
+
+        # Many drivers set UNKNOWN or provide all-zeros -> treat as unavailable
+        if cov_type == NavSatFix.COVARIANCE_TYPE_UNKNOWN or not np.isfinite(C).all() or np.allclose(C, 0.0):
+            self.R_gps_xy = np.diag([self.sigma_gps_default**2, self.sigma_gps_default**2])
+            self.sigma_gps_std = self.sigma_gps_default
+            return
+
+        # NavSatFix covariance is in meters^2; take horizontal block (x,y)
+        Rxy = C[0:2, 0:2].copy()
+
+        # Basic sanity: enforce symmetry + PD-ish
+        Rxy = 0.5 * (Rxy + Rxy.T)
+
+        # If the matrix is numerically bad, fall back
+        tr = float(np.trace(Rxy))
+        if not np.isfinite(tr) or tr <= 0:
+            self.R_gps_xy = np.diag([self.sigma_gps_default**2, self.sigma_gps_default**2])
+            self.sigma_gps_std = self.sigma_gps_default
+            return
+
+        # Isotropic equivalent std: sqrt(mean variance)
+        sigma_equiv = math.sqrt(max(1e-9, 0.5 * tr))
+
+        # Optional clamp to prevent absurd values from dominating
+        sigma_equiv = float(np.clip(sigma_equiv, 0.5, 50.0))
+
+        self.R_gps_xy = Rxy
+        self.sigma_gps_std = sigma_equiv
         
 
 def main():

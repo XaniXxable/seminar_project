@@ -8,6 +8,31 @@ from sensor_msgs.msg import NavSatFix, NavSatStatus
 from std_msgs.msg import Header
 import requests
 import polyline
+import json
+import os
+from pathlib import Path
+from dataclasses import dataclass, asdict
+
+from typing import Tuple
+
+@dataclass
+class GpsLogRecord:
+    lat_true: float
+    lon_true: float
+    lat: float
+    lon: float
+    alt: float
+    cov_xx: float
+    cov_yy: float
+    ts_unix_ns: int
+    
+    def append_jsonl(self, file_path: Path) -> None:
+        file_path.parent.mkdir(parents=True, exist_ok=True)
+        line = json.dumps(asdict(self), ensure_ascii=False) + "\n"
+        with file_path.open("a", encoding="utf-8") as f:
+            f.write(line)
+            f.flush()
+            os.fsync(f.fileno())
 
 
 class RouteGpsSimulator(Node):
@@ -19,22 +44,28 @@ class RouteGpsSimulator(Node):
     """
 
     def __init__(self):
+        random.seed(1234)
         super().__init__('route_gps_simulator')
 
+        self._save_loc = Path.cwd().joinpath("resources/output/gps_simulation.jsonl")
+        
         self.pub = self.create_publisher(NavSatFix, '/simulated_gps_route', 10)
 
         self.base_url = "http://localhost:8002"
         self.route_url = f"{self.base_url}/route"
 
-        self.start_lat = 47.059890
-        self.start_lon = 15.459132
-        self.end_lat = 47.060324
-        self.end_lon = 15.460478
+        # self.start_lat = 47.059890
+        # self.start_lon = 15.459132
+        # self.end_lat = 47.060324
+        # self.end_lon = 15.460478
+        
+        self.start_lat, self.start_lon = 47.058275, 15.455773
+        self.end_lat, self.end_lon = 47.060892, 15.460843
 
         self.update_rate_hz = 2.0 
         self.speed_mps = 1.0             # robot "speed" along route
-        self.noise_std_lat = 2e-5
-        self.noise_std_lon = 2e-5 
+        # {1,2,8,16} noise level
+        self.sigma_m = 4
 
         self.route_latlon = []
         self.route_seg_len = []
@@ -66,7 +97,7 @@ class RouteGpsSimulator(Node):
                 {"lat": self.start_lat, "lon": self.start_lon},
                 {"lat": self.end_lat,  "lon": self.end_lon},
             ],
-            "costing": "auto"
+            "costing": "pedestrian"
         }
 
         try:
@@ -112,12 +143,20 @@ class RouteGpsSimulator(Node):
 
         lat_true, lon_true = self._interpolate_route(self.s)
 
-        lat_noisy = lat_true + random.gauss(0.0, self.noise_std_lat)
-        lon_noisy = lon_true + random.gauss(0.0, self.noise_std_lon)
+        meters_per_deg_lat = 111_320.0
+        meters_per_deg_lon = 111_320.0 * math.cos(math.radians(lat_true))
 
+        sigma_lat = self.sigma_m / meters_per_deg_lat
+        sigma_lon = self.sigma_m / meters_per_deg_lon
+
+        lat_noisy = lat_true + random.gauss(0.0, sigma_lat)
+        lon_noisy = lon_true + random.gauss(0.0, sigma_lon)
+
+        tmp_ts = self.get_clock().now().to_msg()
+        
         msg = NavSatFix()
         msg.header = Header()
-        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.stamp = tmp_ts
         msg.header.frame_id = "gps"   # or "map"
 
         msg.status.status = NavSatStatus.STATUS_FIX
@@ -136,9 +175,25 @@ class RouteGpsSimulator(Node):
         ]
 
         self.pub.publish(msg)
+        
+        ts_sec = int(tmp_ts.sec)
+        ts_nsec = int(tmp_ts.nanosec)
+        ts_unix_ns = ts_sec * 1_000_000_000 + ts_nsec
+        
+        rec = GpsLogRecord(
+            lat_true=lat_true,
+            lon_true=lon_true,
+            lat=msg.latitude,
+            lon=msg.longitude,
+            alt=msg.altitude,
+            cov_xx=msg.position_covariance[0],
+            cov_yy=msg.position_covariance[4],
+            ts_unix_ns=int(ts_unix_ns),
+        )
+        rec.append_jsonl(self._save_loc)
 
 
-    def _interpolate_route(self, s):
+    def _interpolate_route(self, s) -> Tuple[float, float]:
         """
         Interpolate along the route at distance s [m] from start.
         Returns (lat, lon) lying exactly on the route polyline.
