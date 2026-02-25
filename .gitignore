@@ -224,4 +224,4 @@ AMENT_IGNORE
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,python,ros2
 
-valhalla_data/*
+mapproxy/valhalla_data/*
