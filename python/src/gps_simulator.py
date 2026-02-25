@@ -5,6 +5,7 @@ import random
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import NavSatFix, NavSatStatus
+from geometry_msgs.msg import PoseWithCovarianceStamped
 from std_msgs.msg import Header
 import requests
 import polyline
@@ -12,8 +13,9 @@ import json
 import os
 from pathlib import Path
 from dataclasses import dataclass, asdict
-
+from builtin_interfaces.msg import Time
 from typing import Tuple
+from pyproj import CRS, Transformer
 
 @dataclass
 class GpsLogRecord:
@@ -43,33 +45,44 @@ class RouteGpsSimulator(Node):
       - publishes noisy NavSatFix on /simulated_gps_route
     """
 
+    _EPS = 1e-4
+    
     def __init__(self):
         random.seed(1234)
         super().__init__('route_gps_simulator')
 
-        self._save_loc = Path.cwd().joinpath("resources/output/gps_simulation.jsonl")
+        self.gps_noise_topic = "/simulated_gps_route"
+        self.gps_truth_topic = "/truth_gps_route"
+        self.gps_pose_topic = "/gps_pose"
         
-        self.pub = self.create_publisher(NavSatFix, '/simulated_gps_route', 10)
+        # --- Publishers ---
+        self.pub_fix_noisy = self.create_publisher(NavSatFix, self.gps_noise_topic , 10)
+        self.pub_fix_truth = self.create_publisher(NavSatFix, self.gps_truth_topic, 10)
+        self.pub_gps_pose = self.create_publisher(PoseWithCovarianceStamped, self.gps_pose_topic, 10)
 
+        # Valhalla
         self.base_url = "http://localhost:8002"
         self.route_url = f"{self.base_url}/route"
-
-        # self.start_lat = 47.059890
-        # self.start_lon = 15.459132
-        # self.end_lat = 47.060324
-        # self.end_lon = 15.460478
         
         self.start_lat, self.start_lon = 47.058275, 15.455773
         self.end_lat, self.end_lon = 47.060892, 15.460843
 
         self.update_rate_hz = 2.0 
         self.speed_mps = 1.0             # robot "speed" along route
-        # {1,2,8,16} noise level
-        self.sigma_m = 4
+        
+        # {1,2,4,8,16} noise level (meters, 1-sigma)
+        self.sigma_m = 1
+        self._save_loc = Path.cwd().joinpath(f"resources/output/std_{self.sigma_m}_m/gps_simulation.jsonl")
 
         self.route_latlon = []
         self.route_seg_len = []
         self.route_total_len = 0.0
+
+        # --- Coordinate transform WGS84 -> UTM (EPSG:32633) ---
+        crs_wgs84 = CRS.from_epsg(4326)
+        crs_utm = CRS.from_epsg(32633)
+        self.transformer = Transformer.from_crs(crs_wgs84, crs_utm, always_xy=True)
+        self.transformer_inv = Transformer.from_crs(crs_utm, crs_wgs84, always_xy=True)
 
         # Build route once
         self._build_route()
@@ -143,51 +156,59 @@ class RouteGpsSimulator(Node):
 
         lat_true, lon_true = self._interpolate_route(self.s)
 
+        # Calculate meters per degree for latitude and longitude
         meters_per_deg_lat = 111_320.0
         meters_per_deg_lon = 111_320.0 * math.cos(math.radians(lat_true))
 
+        # Calculate standard deviations for noise
         sigma_lat = self.sigma_m / meters_per_deg_lat
         sigma_lon = self.sigma_m / meters_per_deg_lon
 
         lat_noisy = lat_true + random.gauss(0.0, sigma_lat)
         lon_noisy = lon_true + random.gauss(0.0, sigma_lon)
-
-        tmp_ts = self.get_clock().now().to_msg()
         
-        msg = NavSatFix()
-        msg.header = Header()
-        msg.header.stamp = tmp_ts
-        msg.header.frame_id = "gps"   # or "map"
+        stamp = self.get_clock().now().to_msg()
+        
+        noisy_msg = self._generate_navsat_msg(lat_noisy, lon_noisy, stamp, sigma_m=self.sigma_m)
+        self.pub_fix_noisy.publish(noisy_msg)
+        
+        x_utm, y_utm = self._lonlat_to_utm(lon_noisy, lat_noisy)
 
-        msg.status.status = NavSatStatus.STATUS_FIX
-        msg.status.service = NavSatStatus.SERVICE_GPS
+        pose_msg = PoseWithCovarianceStamped()
+        pose_msg.header.stamp = stamp
+        pose_msg.header.frame_id = "map"
+        pose_msg.pose.pose.position.x = x_utm
+        pose_msg.pose.pose.position.y = y_utm
+        pose_msg.pose.pose.position.z = 0.0
+        pose_msg.pose.pose.orientation.w = 1.0  # identity; you only fuse x/y
 
-        msg.latitude = lat_noisy
-        msg.longitude = lon_noisy
-        msg.altitude = 0.0
+        Rxx = float(self.sigma_m) ** 2
+        Ryy = float(self.sigma_m) ** 2
+        pose_msg.pose.covariance = self._pose_cov6_from_xy(Rxx, Ryy)
 
-        msg.position_covariance_type = NavSatFix.COVARIANCE_TYPE_APPROXIMATED
-        var = 1.0
-        msg.position_covariance = [
-            var, 0.0, 0.0,
-            0.0, var, 0.0,
-            0.0, 0.0, var
+        self.pub_gps_pose.publish(pose_msg)
+                
+        truth_msg = self._generate_navsat_msg(lat_true, lon_true, stamp, sigma_m=0.0)
+        # set truth covariance to tiny epsilon
+        truth_msg.position_covariance = [
+            self._EPS, 0.0, 0.0,
+            0.0, self._EPS, 0.0,
+            0.0, 0.0, 100.0**2
         ]
-
-        self.pub.publish(msg)
+        self.pub_fix_truth.publish(truth_msg)
         
-        ts_sec = int(tmp_ts.sec)
-        ts_nsec = int(tmp_ts.nanosec)
+        ts_sec = int(stamp.sec)
+        ts_nsec = int(stamp.nanosec)
         ts_unix_ns = ts_sec * 1_000_000_000 + ts_nsec
         
         rec = GpsLogRecord(
             lat_true=lat_true,
             lon_true=lon_true,
-            lat=msg.latitude,
-            lon=msg.longitude,
-            alt=msg.altitude,
-            cov_xx=msg.position_covariance[0],
-            cov_yy=msg.position_covariance[4],
+            lat=noisy_msg.latitude,
+            lon=noisy_msg.longitude,
+            alt=noisy_msg.altitude,
+            cov_xx=noisy_msg.position_covariance[0],
+            cov_yy=noisy_msg.position_covariance[4],
             ts_unix_ns=int(ts_unix_ns),
         )
         rec.append_jsonl(self._save_loc)
@@ -232,6 +253,49 @@ class RouteGpsSimulator(Node):
         y = (lat2_rad - lat1_rad)
         return math.hypot(x, y) * R
 
+
+    def _generate_navsat_msg(self, lat: float, lon: float, stamp: Time, sigma_m: float) -> NavSatFix:
+        msg = NavSatFix()
+        msg.header = Header(stamp=stamp, frame_id="gps")
+
+        msg.status.status = NavSatStatus.STATUS_FIX
+        msg.status.service = NavSatStatus.SERVICE_GPS
+
+        msg.latitude = lat
+        msg.longitude = lon
+        msg.altitude = 0.0
+
+        msg.position_covariance_type = NavSatFix.COVARIANCE_TYPE_DIAGONAL_KNOWN
+
+        sigma_e_m = float(sigma_m)
+        sigma_n_m = float(sigma_m)
+        sigma_u_m = 100.0
+
+        msg.position_covariance = [
+            sigma_e_m**2, 0.0,          0.0,
+            0.0,          sigma_n_m**2, 0.0,
+            0.0,          0.0,          sigma_u_m**2
+        ]
+        return msg
+    
+    def _lonlat_to_utm(self, lon: float, lat: float) -> Tuple[float, float]:
+        x_utm, y_utm = self.transformer.transform(lon, lat)
+        return float(x_utm), float(y_utm)
+
+    def _pose_cov6_from_xy(self, rxx: float, ryy: float, rxy: float = 0.0) -> list[float]:
+        cov = [0.0] * 36
+        cov[0] = rxx
+        cov[1] = rxy
+        cov[6] = rxy
+        cov[7] = ryy
+
+        # Set large variances for z/roll/pitch/yaw so downstream filters don’t interpret the unused fields as “perfectly known”.
+        big = 1e6
+        cov[14] = big  # z
+        cov[21] = big  # roll
+        cov[28] = big  # pitch
+        cov[35] = big  # yaw
+        return cov
 
 def main(args=None):
     rclpy.init(args=args)
