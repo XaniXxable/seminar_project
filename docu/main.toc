@@ -1,9 +1,0 @@
-\contentsline {section}{\numberline {1}System Architecture}{1}{section.1}%
-\contentsline {section}{\numberline {2}Data Strategy: Graph vs. Grid}{2}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Map Storage (The Graph)}{2}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}History Tracking}{2}{subsection.2.2}%
-\contentsline {section}{\numberline {3}ROS2 Implementation Details}{2}{section.3}%
-\contentsline {subsection}{\numberline {3.1}1. Sensor Fusion Layer}{2}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}2. Map Matching Node (Python)}{2}{subsection.3.2}%
-\contentsline {section}{\numberline {4}Database Schema}{3}{section.4}%
-\contentsline {section}{\numberline {5}Future Work: Visual Localization}{3}{section.5}%
