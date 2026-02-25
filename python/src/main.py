@@ -14,7 +14,6 @@ from pathlib import Path
 import json
 import os
 from math import sqrt
-from builtin_interfaces.msg import Time
 
 @dataclass
 class SnapFrame:
@@ -71,68 +70,106 @@ class ValhallaVisualizer(Node):
     def __init__(self):
         super().__init__("valhalla_map_snap_publisher")
 
-        self._save_loc: Optional[Path] = None 
-
-        # --- Topics ---
-        self.gps_topic = "/simulated_gps_route"
-        self.out_topic = "/map_snap/pose"
-        self.frame_id = "map"
-
-        # --- Valhalla ---
-        self.base_url = "http://localhost:8002"
-        self.trace_url = f"{self.base_url}/trace_attributes"
-        self.locate_url = f"{self.base_url}/locate"
-        self.trace_search_radius_m = 15.0
-        self.candidate_radius_m = 10.0
-        self.costing = "auto"
-        self.shape_match = "map_snap"
-
-        # --- History for trace ---
-        self.max_history = 20
-        self.gps_history: List[Dict[str, float]] = []
-        self._last_navsat: Optional[NavSatFix] = None
-        self._last_gps_seq = None
-        self._last_gps_stamp: Optional[Time] = None
-
-        # --- Uncertainty model tuning (meters) ---
-        self.sigma_osm_base = 1.5         # OSM geometry prior
-        self.ambiguity_gap_m = 1.0        # if (2nd-best - best) < gap => ambiguous
-        self.sigma_match_ambiguous = 10.0 # big => very weak constraint
-        self.sigma_perp_min = 0.5
-        self.sigma_perp_max = 20.0
-        self.sigma_par_min = 10.0
-        self.sigma_par_factor = 5.0       # sigma_par = max(min, factor*sigma_perp)
-        self.sigma_gps_fallback = 2.0     # used if NavSatFix covariance is missing/zero
-
-         # --- GPS uncertainty handling ---
-        self.sigma_gps_default = 6.0          # m, fallback when covariance unknown/zero
-        self.sigma_match_floor = 4.0          # m, never trust snap more than this
-        self.sigma_gps_std = self.sigma_gps_default  # updated per-fix
-        self.R_gps_xy = np.diag([self.sigma_gps_default**2,
-                                 self.sigma_gps_default**2])
-
-        # --- Ambiguous logic ---
-        self.hard_tie_tol_m = 0.05      # treat as equal if within 5 cm
-        self.hard_tie_rel = 0.1
-        self.soft_gap_m = 1.0          # “small gap” region
-        self.sigma_penalty = 3.0       # used for soft ambiguity
-
-        # --- Coordinate transform WGS84 -> UTM (EPSG:32633) ---
-        crs_wgs84 = CRS.from_epsg(4326)
-        crs_utm = CRS.from_epsg(32633)
-        self.transformer = Transformer.from_crs(crs_wgs84, crs_utm, always_xy=True)
-        self.transformer_inv = Transformer.from_crs(crs_utm, crs_wgs84, always_xy=True)
-
+        self._save_loc: Optional[Path] = None
         self.origin_x_utm: Optional[float] = None
         self.origin_y_utm: Optional[float] = None
 
-        # --- ROS I/O ---
+        p = self.get_parameter
+
+        self.gps_topic = p("topics.gps").value
+        self.out_topic = p("topics.out_pose").value
+        self.frame_id = p("frame_id").value
+
+        self.base_url = p("valhalla.base_url").value
+        self.trace_url = f"{self.base_url}/trace_attributes"
+        self.locate_url = f"{self.base_url}/locate"
+        self.trace_search_radius_m = float(p("valhalla.trace_search_radius_m").value)
+        self.candidate_radius_m = float(p("valhalla.candidate_radius_m").value)
+        self.costing = p("valhalla.costing").value
+        self.shape_match = p("valhalla.shape_match").value
+
+        self.max_history = int(p("history.max_len").value)
+        self.timer_period_s = float(p("timer.period_s").value)
+
+        self.sigma_osm_base = float(p("uncertainty.sigma_osm_base").value)
+        self.ambiguity_gap_m = float(p("uncertainty.ambiguity_gap_m").value)
+        self.sigma_match_ambiguous = float(p("uncertainty.sigma_match_ambiguous").value)
+        self.sigma_perp_min = float(p("uncertainty.sigma_perp_min").value)
+        self.sigma_perp_max = float(p("uncertainty.sigma_perp_max").value)
+        self.sigma_par_min = float(p("uncertainty.sigma_par_min").value)
+        self.sigma_par_factor = float(p("uncertainty.sigma_par_factor").value)
+        self.sigma_gps_fallback = float(p("uncertainty.sigma_gps_fallback").value)
+
+        self.sigma_gps_default = float(p("gps.sigma_default").value)
+        self.sigma_match_floor = float(p("gps.sigma_match_floor").value)
+
+        self.hard_tie_tol_m = float(p("ambiguity.hard_tie_tol_m").value)
+        self.hard_tie_rel = float(p("ambiguity.hard_tie_rel").value)
+        self.soft_gap_m = float(p("ambiguity.soft_gap_m").value)
+        self.sigma_penalty = float(p("ambiguity.sigma_penalty").value)
+
+        wgs84_epsg = int(p("crs.wgs84_epsg").value)
+        utm_epsg = int(p("crs.utm_epsg").value)
+
+        # ... build CRS/transformer from these epsg values ...
+        crs_wgs84 = CRS.from_epsg(wgs84_epsg)
+        crs_utm = CRS.from_epsg(utm_epsg)
+        self.transformer = Transformer.from_crs(crs_wgs84, crs_utm, always_xy=True)
+        self.transformer_inv = Transformer.from_crs(crs_utm, crs_wgs84, always_xy=True)
+
+        # ---- ROS I/O ----
         self.create_subscription(NavSatFix, self.gps_topic, self.gps_callback, 10)
         self.snap_pose_pub = self.create_publisher(PoseWithCovarianceStamped, self.out_topic, 10)
 
-        # --- Timer ---
-        self.timer_period_s = 1.0
+        # ---- Timer ----
         self.create_timer(self.timer_period_s, self.query_and_publish_edges)
+
+
+        self.sigma_gps_std = self.sigma_gps_default  # updated per-fix
+        self.R_gps_xy = np.diag([self.sigma_gps_default**2, 
+                                self.sigma_gps_default**2])
+
+    def _init_parameters(self) -> None:
+        # ---- Declare parameters (grouped) ----
+        # Topics / frames
+        self.declare_parameter("topics.gps", "/simulated_gps_route")
+        self.declare_parameter("topics.out_pose", "/map_snap/pose")
+        self.declare_parameter("frame_id", "map")
+
+        # Valhalla
+        self.declare_parameter("valhalla.base_url", "http://localhost:8002")
+        self.declare_parameter("valhalla.trace_search_radius_m", 15.0)
+        self.declare_parameter("valhalla.candidate_radius_m", 10.0)
+        self.declare_parameter("valhalla.costing", "auto")
+        self.declare_parameter("valhalla.shape_match", "map_snap")
+
+        # History / timer
+        self.declare_parameter("history.max_len", 20)
+        self.declare_parameter("timer.period_s", 1.0)
+
+        # Uncertainty tuning
+        self.declare_parameter("uncertainty.sigma_osm_base", 1.5)
+        self.declare_parameter("uncertainty.ambiguity_gap_m", 1.0)
+        self.declare_parameter("uncertainty.sigma_match_ambiguous", 10.0)
+        self.declare_parameter("uncertainty.sigma_perp_min", 0.5)
+        self.declare_parameter("uncertainty.sigma_perp_max", 20.0)
+        self.declare_parameter("uncertainty.sigma_par_min", 10.0)
+        self.declare_parameter("uncertainty.sigma_par_factor", 5.0)
+        self.declare_parameter("uncertainty.sigma_gps_fallback", 2.0)
+
+        # GPS uncertainty handling
+        self.declare_parameter("gps.sigma_default", 6.0)
+        self.declare_parameter("gps.sigma_match_floor", 4.0)
+
+        # Ambiguity logic
+        self.declare_parameter("ambiguity.hard_tie_tol_m", 0.05)
+        self.declare_parameter("ambiguity.hard_tie_rel", 0.1)
+        self.declare_parameter("ambiguity.soft_gap_m", 1.0)
+        self.declare_parameter("ambiguity.sigma_penalty", 3.0)
+
+        # CRS / EPSG
+        self.declare_parameter("crs.wgs84_epsg", 4326)
+        self.declare_parameter("crs.utm_epsg", 32633)
 
     def gps_callback(self, msg: NavSatFix):
         self._update_gps_uncertainty_from_fix(msg)
