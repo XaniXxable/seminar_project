@@ -57,7 +57,6 @@ RUN mkdir -p /opt/mavs_ws/src && \
     cd /opt/mavs_ws && \
     colcon build --symlink-install
 
-
 ########################################
 # Stage 3 — Final Runtime Image
 ########################################
@@ -135,5 +134,7 @@ COPY --chown=${USERNAME}:${USERNAME} . .
 USER ${USERNAME}
 
 ENV BAG_PATH=${WORKSPACE}"/bags"
+
+RUN pip3 install -r requirements.txt
 
 CMD ["bash"]
