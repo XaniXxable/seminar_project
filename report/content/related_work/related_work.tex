@@ -1,0 +1,73 @@
+\section{Related Work}
+This work asks whether \emph{map matching can be used as an active aid to state estimation}---specifically, whether snapping GNSS/telemetry-derived position
+hypotheses to a road network can (i) reduce drift in an EKF-based navigation pipeline and (ii) provide an adaptive correction signal (e.g., via Valhalla’s map matcher)
+when GNSS quality degrades. Prior research spans three partially overlapping lines: (a) EKF/UKF sensor fusion for land-vehicle localization, (b) probabilistic map matching on
+road graphs, and (c) \emph{closed-loop} (feedback) integration strategies that feed map constraints back into the estimator to bound drift.
+
+\subsection{Filtering-based localization with GNSS and vehicle telemetry}
+A common baseline for land vehicles combines GNSS with proprioceptive sensors (wheel speeds, steering, gyros/IMU) using an EKF/UKF and a vehicle motion model. Rezaei and
+Sengupta demonstrate an EKF that fuses differential GPS with wheel-speed sensors, steering angle, and gyroscope measurements under a bicycle model, explicitly targeting robust
+position/heading estimation in real urban driving \cite{rezaei_sengupta_2007}. This class of approaches clarifies the core failure mode motivating map aiding: when GNSS updates become
+intermittent or biased (multipath, occlusion), the filter’s correction term becomes unreliable, leaving inertial/odometric error accumulation (drift) to dominate.
+
+Complementary work in urban navigation emphasizes that the measurement noise characteristics are highly time-varying and context-dependent, motivating adaptive filtering
+and sensor-quality reasoning. Martí et al.\ propose a context-aided UKF framework that reasons about sensor conditions and continuously corrects drift-related errors in
+GNSS/IMU fusion \cite{marti_etal_2012_context_ukf}. While these methods adapt noise models and perform robust fusion, they do not, by themselves, impose the strong geometric/topological
+constraints encoded by a road network.
+
+\subsection{Map matching as probabilistic inference on road networks}
+Map matching addresses the ambiguity of noisy latitude/longitude sequences by inferring the most plausible path on a road graph. The canonical formulation by Newson and Krumm
+models map matching as a Hidden Markov Model (HMM), where GPS samples are observations, candidate road positions are hidden states, and the optimal state sequence is recovered
+with Viterbi-style decoding \cite{newson_krumm_2009}. Their experiments explicitly analyze robustness to both measurement noise and sparse sampling, and have become a de facto
+reference point for modern HMM-based matchers.
+
+The map-matching literature further studies integrity/ambiguity handling (e.g., parallel roads, intersections), motivating multi-hypothesis reasoning and confidence measures. A
+representative direction is multi-hypothesis road tracking, designed to remain reliable in ambiguous situations (e.g., intersections and parallel links) by maintaining competing
+hypotheses rather than committing prematurely \cite{jabbour_bonnifait_cherfaoui_2008}. Such integrity concepts are directly relevant for \emph{feedback} designs: feeding back an
+incorrect match can be worse than providing no map aid at all.
+
+\subsection{Map-aided filtering: treating the map as a constraint or measurement}
+A key bridge between filtering and map matching is to encode the road network as a constraint or pseudo-measurement. El Najjar and Bonnifait propose a road-matching method that couples an
+EKF (fusing DGPS and vehicle sensors) with map-relative reasoning (via belief theory) to estimate vehicle position relative to the road map \cite{elnajjar_bonnifait_2005}. This line of
+work shows how map structure can be integrated beyond “post-processing,” moving toward estimator consistency under map constraints.
+
+In low-cost navigation, Cossaboom et al.\ explicitly study \emph{augmenting} a Kalman-filter GNSS/INS-like integration with map matching, showing that map matching can
+limit error growth during GNSS outages by restricting predicted positions to feasible road-network states \cite{cossaboom_etal_2012_riss_mapmatching}. This is closely aligned
+with the drift problem: when absolute updates are weak, a map constraint can reduce the reachable set of states and thereby bound drift.
+
+Industrial and practitioner-oriented work makes a similar point: map-aided estimators can be expressed within a probabilistic estimation framework, but naive “snap-to-nearest-road”
+is not generally optimal due to wrong-road probability under ambiguity \cite{novatel_map_aided_gps}. This reinforces the need for probabilistic matching (and integrity gating)
+when using map information in a correction loop.
+
+\subsection{Closed-loop (feedback) map matching to mitigate drift and adapt corrections}
+More recent work explicitly closes the loop: a map-matching module produces a correction that is validated and then injected back into the state estimator. Zhang et al.\ present a
+vehicle positioning system that uses an unscented Kalman filter for GPS/INS fusion and a multi-hypothesis map matcher, and then studies when the matcher’s output is sufficiently reliable
+to be used for robust feedback to improve positioning accuracy \cite{zhang_etal_2017_robust_feedback}. This feedback-centric framing matches the central risk in map aiding: correction must be
+conditioned on match confidence and motion context.
+
+Wang et al.\ go further by proposing a GNSS/IMU/map-matching feedback (MMF) integration in which the EKF incorporates self-constraints and map-matching feedback, alongside
+adaptive estimation of GNSS accuracy; the design explicitly targets drift mitigation for low-quality inertial sensing in dense urban canyons \cite{wang_chen_weng_2025_mmf}.
+Importantly, they emphasize validating MM feedback (e.g., by motion-state logic) to avoid catastrophic updates from wrong matches. This aligns with the practical requirement for any
+EKF+map-matching design: map matching should modulate both the correction \emph{and} the filter’s trust in measurements (covariance adaptation / gating).
+
+A related closed-loop philosophy appears in robust urban localization frameworks that refine estimated states via a map-matching stage that acts as a correction step, improving
+navigation performance even under degraded GNSS availability \cite{kassas_etal_2020}. These systems underscore that map matching can serve not only as a path
+reconstruction tool, but also as an estimator-consistency mechanism that reduces accumulated drift when absolute positioning is unreliable.
+
+Finally, emerging research explicitly motivates the “feedback-to-filter” concept as an open research direction, arguing that road-network constraints can be propagated back
+into GNSS processing to improve consecutive estimation, rather than treating map matching as a one-way downstream consumer of GNSS outputs \cite{vangorp_etal_2025_neural_augmented_kf}.
+While methodological details differ (e.g., learning-augmented filters), the shared premise is that map context can reduce drift by shaping the estimator’s belief over feasible trajectories.
+
+\subsection{Open-source map matching and the role of Valhalla}
+From a systems perspective, open-source routing engines increasingly provide map matching as a service, enabling reproducible pipelines. Valhalla’s Meili module
+implements an HMM-based approach explicitly grounded in the Newson--Krumm formulation \cite{valhalla_meili_docs}, and has been evaluated and documented as an open
+alternative for large-scale GPS trajectory map matching \cite{saki_hagen_2022}. However, most Valhalla-focused studies treat map matching as a standalone inference service;
+fewer works evaluate \emph{estimator-level} benefits when Meili outputs are used as feedback within an EKF that also consumes telemetry and GNSS.
+
+\subsection{Positioning gap addressed by this work}
+Across the literature, there is clear evidence that (i) EKF/UKF fusion with vehicle telemetry is effective but drift-limited under GNSS degradation
+\cite{ rezaei_sengupta_2007, marti_etal_2012_context_ukf}, (ii) probabilistic map matching can robustly infer road-consistent trajectories under noise/sparseness \cite{ newson_krumm_2009},
+and (iii) closed-loop designs can use validated map-matching feedback to mitigate drift and adapt measurement trust \cite{zhang_etal_2017_robust_feedback, wang_chen_weng_2025_mmf}. The
+remaining practical question is how well an \emph{off-the-shelf} matcher (e.g., Valhalla/Meili) functions as a feedback element for EKF correction under real parameterizations (search radii,
+assumed measurement noise, mode constraints), and what integrity checks are required to prevent harmful updates. This work positions itself at that intersection by using Valhalla as the
+map-matching backbone and evaluating drift reduction and correction stability in an EKF that fuses GNSS and telemetry.

@@ -1,0 +1,19 @@
+\subsection{Results for noise level $\alpha = 8\,\mathrm{m}$}
+\label{subsec:alpha8}
+
+Figure~\ref{fig:ape_alpha8} presents the higher-noise case $\alpha = 8\,\mathrm{m}$. Here, the noisy fixes can deviate substantially from the correct
+roadway, increasing the probability that the nearest-edge snap selects an adjacent or topologically incorrect segment. When the correct edge is selected, snapping can
+still reduce APE by enforcing map constraints; however, the distribution of errors may become heavier-tailed due to more frequent mismatches. Interpreting the snapped output
+jointly with match confidence/certainty becomes increasingly important at this noise level.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ape_alpha_8m.jpeg}
+    \caption{$\alpha = 8\,\mathrm{m}$}
+    \label{fig:ape_alpha8_sub}
+  \end{subfigure}
+  \caption{Absolute position error against ground-truth coordinates for $\alpha = 8\,\mathrm{m}$, comparing noisy GPS fixes to Valhalla map-matched (snapped) positions.}
+  \label{fig:ape_alpha8}
+\end{figure}

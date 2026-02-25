@@ -1,0 +1,18 @@
+\subsection{Results for noise level $\alpha = 2\,\mathrm{m}$}
+\label{subsec:alpha2}
+
+Figure~\ref{fig:ape_alpha2} reports results for $\alpha = 2\,\mathrm{m}$. Relative to $\alpha = 1\,\mathrm{m}$, the noisy fixes exhibit increased dispersion,
+and the map-matched output more visibly constrains positions to the road network. The snapped solution can reduce APE when the correct edge is selected, while occasional
+increases in APE can occur when the nearest-edge decision is influenced by nearby parallel segments or intersection geometry.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ape_alpha_2m.jpeg}
+    \caption{$\alpha = 2\,\mathrm{m}$}
+    \label{fig:ape_alpha2_sub}
+  \end{subfigure}
+  \caption{Absolute position error against ground-truth coordinates for $\alpha = 2\,\mathrm{m}$, comparing noisy GPS fixes to Valhalla map-matched (snapped) positions.}
+  \label{fig:ape_alpha2}
+\end{figure}

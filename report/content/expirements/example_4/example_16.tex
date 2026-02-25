@@ -1,0 +1,19 @@
+\subsection{Results for noise level $\alpha = 16\,\mathrm{m}$}
+\label{subsec:alpha16}
+
+Figure~\ref{fig:ape_alpha16} shows the extreme-noise case $\alpha = 16\,\mathrm{m}$. At this level, the observation is often consistent with multiple candidate edges
+over a wide neighborhood, and the snapped output may alternate between plausible road segments depending on local map density. Consequently, map matching may yield large
+improvements when it correctly recovers the intended road, but can also generate large errors when it locks onto an incorrect segment. For downstream state estimation, this regime
+strongly favors conservative use of snapped measurements, typically via confidence-based gating and additional temporal constraints (e.g., continuity of the matched edge over time).
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ape_alpha_16m.jpeg}
+    \caption{$\alpha = 16\,\mathrm{m}$}
+    \label{fig:ape_alpha16_sub}
+  \end{subfigure}
+  \caption{Absolute position error against ground-truth coordinates for $\alpha = 16\,\mathrm{m}$, comparing noisy GPS fixes to Valhalla map-matched (snapped) positions.}
+  \label{fig:ape_alpha16}
+\end{figure}

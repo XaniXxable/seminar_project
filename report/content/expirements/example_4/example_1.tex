@@ -1,0 +1,18 @@
+\subsection{Results for noise level $\alpha = 1\,\mathrm{m}$}
+\label{subsec:alpha1}
+
+Figure~\ref{fig:ape_alpha1} shows the low-noise case $\alpha = 1\,\mathrm{m}$. With measurements already close to the truth, map matching tend
+to make small corrections that primarily remove residual lateral scatter by aligning fixes with the road geometry. In this regime, improvements are expected to be modest but
+consistent, and large snapped outliers are less likely unless the local topology is strongly ambiguous.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[b]{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ape_alpha_1m.jpeg}
+    \caption{$\alpha = 1\,\mathrm{m}$}
+    \label{fig:ape_alpha1_sub}
+  \end{subfigure}
+  \caption{Absolute position error against ground-truth coordinates for $\alpha = 1\,\mathrm{m}$, comparing noisy GPS fixes to Valhalla map-matched (snapped) positions.}
+  \label{fig:ape_alpha1}
+\end{figure}

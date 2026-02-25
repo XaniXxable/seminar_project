@@ -1,0 +1,33 @@
+
+\section{Experiments}
+\label{sec:experiments}
+
+This section evaluates the impact of map matching on absolute position error (APE) with respect to ground-truth coordinates under controlled GNSS noise.
+We describe the experimental pipeline and metrics, and then report representative results for a selected noise level.
+
+\subsection{Experimental setup and processing pipeline}
+\label{subsec:exp_setup}
+
+We start from a time-synchronized ground-truth trajectory given by latitude and longitude at each timestamp, denoted $(\varphi_{\text{true}}(t), \lambda_{\text{true}}(t))$.
+For each timestamp $t$, we generate a noisy GNSS fix $(\varphi(t), \lambda(t))$ by injecting zero-mean Gaussian noise such that the resulting horizontal uncertainty corresponds
+to a prescribed standard deviation $\alpha$ in meters. Each noisy fix is then passed to the Valhalla map matching service, which returns a snapped location $(\varphi_{\text{snap}}(t),
+\lambda_{\text{snap}}(t))$ along with match metadata (e.g., confidence/certainty depending on the configured endpoint output).
+
+For each timestamp, we compute absolute position error against the ground truth for both the noisy GNSS fix and the snapped fix. The
+APE is evaluated as a geodesic distance on WGS84 (implemented as a haversine distance in the analysis code) and reported in meters:
+\[
+\mathrm{APE}_{\text{gps}}(t) = d\big((\varphi(t),\lambda(t)),(\varphi_{\text{true}}(t),\lambda_{\text{true}}(t))\big), \quad
+\mathrm{APE}_{\text{snap}}(t) = d\big((\varphi_{\text{snap}}(t),\lambda_{\text{snap}}(t)),(\varphi_{\text{true}}(t),\lambda_{\text{true}}(t))\big).
+\]
+
+\FloatBarrier
+\input{content/expirements/example_4/example_1.tex}
+\FloatBarrier
+\input{content/expirements/example_4/example_2.tex}
+\FloatBarrier
+\input{content/expirements/example_4/example_4.tex}
+\FloatBarrier
+\input{content/expirements/example_4/example_8.tex}
+\FloatBarrier
+\input{content/expirements/example_4/example_16.tex}
+\FloatBarrier

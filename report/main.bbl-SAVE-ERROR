@@ -1,0 +1,673 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{rezaei_sengupta_2007}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=181d7de089f249d2ef029d871d2f2930}{%
+           family={Rezaei},
+           familyi={R\bibinitperiod},
+           given={Shahram},
+           giveni={S\bibinitperiod}}}%
+        {{hash=a9619fab66f4fcbc9d8c994fb5e7eb72}{%
+           family={Sengupta},
+           familyi={S\bibinitperiod},
+           given={Raja},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{64f0b7e4e9544b3480b5f96743dd7fd7}
+      \strng{fullhash}{64f0b7e4e9544b3480b5f96743dd7fd7}
+      \strng{fullhashraw}{64f0b7e4e9544b3480b5f96743dd7fd7}
+      \strng{bibnamehash}{64f0b7e4e9544b3480b5f96743dd7fd7}
+      \strng{authorbibnamehash}{64f0b7e4e9544b3480b5f96743dd7fd7}
+      \strng{authornamehash}{64f0b7e4e9544b3480b5f96743dd7fd7}
+      \strng{authorfullhash}{64f0b7e4e9544b3480b5f96743dd7fd7}
+      \strng{authorfullhashraw}{64f0b7e4e9544b3480b5f96743dd7fd7}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IEEE Transactions on Control Systems Technology}
+      \field{number}{6}
+      \field{title}{Kalman Filter-Based Integration of {DGPS} and Vehicle Sensors for Localization}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{15}
+      \field{year}{2007}
+      \field{urldateera}{ce}
+      \field{pages}{1080\bibrangedash 1088}
+      \range{pages}{9}
+      \verb{doi}
+      \verb 10.1109/TCST.2006.886439
+      \endverb
+      \verb{urlraw}
+      \verb https://its.berkeley.edu/publications/kalman-filter-based-integration-dgps-and-vehicle-sensors-localization
+      \endverb
+      \verb{url}
+      \verb https://its.berkeley.edu/publications/kalman-filter-based-integration-dgps-and-vehicle-sensors-localization
+      \endverb
+    \endentry
+    \entry{marti_etal_2012_context_ukf}{article}{}{}
+      \name{author}{6}{}{%
+        {{hash=5af2329eefa5ac45d0baad71f61eced8}{%
+           family={Martí},
+           familyi={M\bibinitperiod},
+           given={Enrique\bibnamedelima David},
+           giveni={E\bibinitperiod\bibinitdelim D\bibinitperiod}}}%
+        {{hash=c55cc6ebb73cae9ca3cbd589f8d7ca5c}{%
+           family={Martín},
+           familyi={M\bibinitperiod},
+           given={David},
+           giveni={D\bibinitperiod}}}%
+        {{hash=f58429f035e5a5bf5f7155eea18f398f}{%
+           family={García},
+           familyi={G\bibinitperiod},
+           given={Jesús},
+           giveni={J\bibinitperiod}}}%
+        {{hash=efe63cccf01d76361e4e5d69dbb00018}{%
+           family={Escalera},
+           familyi={E\bibinitperiod},
+           given={Arturo},
+           giveni={A\bibinitperiod},
+           prefix={de\bibnamedelima la},
+           prefixi={d\bibinitperiod\bibinitdelim l\bibinitperiod}}}%
+        {{hash=898df90d08a93f35794f38cf13f1d2f9}{%
+           family={Molina},
+           familyi={M\bibinitperiod},
+           given={José\bibnamedelima Manuel},
+           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=c76a2cf7dc5c019c113c0247e40af12d}{%
+           family={Armingol},
+           familyi={A\bibinitperiod},
+           given={José\bibnamedelima María},
+           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+      }
+      \strng{namehash}{ae45b79c62053b92f43695af05d98b4f}
+      \strng{fullhash}{828a4e384d5155fb8ecc0cf527cfaa34}
+      \strng{fullhashraw}{828a4e384d5155fb8ecc0cf527cfaa34}
+      \strng{bibnamehash}{828a4e384d5155fb8ecc0cf527cfaa34}
+      \strng{authorbibnamehash}{828a4e384d5155fb8ecc0cf527cfaa34}
+      \strng{authornamehash}{ae45b79c62053b92f43695af05d98b4f}
+      \strng{authorfullhash}{828a4e384d5155fb8ecc0cf527cfaa34}
+      \strng{authorfullhashraw}{828a4e384d5155fb8ecc0cf527cfaa34}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Sensors}
+      \field{title}{Context-Aided Sensor Fusion for Enhanced Urban Navigation}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{12}
+      \field{year}{2012}
+      \field{urldateera}{ce}
+      \field{pages}{16802\bibrangedash 16837}
+      \range{pages}{36}
+      \verb{doi}
+      \verb 10.3390/s121216802
+      \endverb
+      \verb{urlraw}
+      \verb https://www.mdpi.com/1424-8220/12/12/16802
+      \endverb
+      \verb{url}
+      \verb https://www.mdpi.com/1424-8220/12/12/16802
+      \endverb
+    \endentry
+    \entry{newson_krumm_2009}{inproceedings}{}{}
+      \name{author}{2}{}{%
+        {{hash=f006051634592eaa1a5361962494d0df}{%
+           family={Newson},
+           familyi={N\bibinitperiod},
+           given={Paul},
+           giveni={P\bibinitperiod}}}%
+        {{hash=bb1bff5ea73182eeea844783a9f274ef}{%
+           family={Krumm},
+           familyi={K\bibinitperiod},
+           given={John},
+           giveni={J\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {ACM}%
+      }
+      \strng{namehash}{d55dcb1bbadc25da1ad1040be15b2eb1}
+      \strng{fullhash}{d55dcb1bbadc25da1ad1040be15b2eb1}
+      \strng{fullhashraw}{d55dcb1bbadc25da1ad1040be15b2eb1}
+      \strng{bibnamehash}{d55dcb1bbadc25da1ad1040be15b2eb1}
+      \strng{authorbibnamehash}{d55dcb1bbadc25da1ad1040be15b2eb1}
+      \strng{authornamehash}{d55dcb1bbadc25da1ad1040be15b2eb1}
+      \strng{authorfullhash}{d55dcb1bbadc25da1ad1040be15b2eb1}
+      \strng{authorfullhashraw}{d55dcb1bbadc25da1ad1040be15b2eb1}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 17th {ACM} {SIGSPATIAL} International Conference on Advances in Geographic Information Systems (GIS '09)}
+      \field{title}{Hidden {Markov} Map Matching Through Noise and Sparseness}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{year}{2009}
+      \field{urldateera}{ce}
+      \field{pages}{336\bibrangedash 343}
+      \range{pages}{8}
+      \verb{doi}
+      \verb 10.1145/1653771.1653818
+      \endverb
+      \verb{urlraw}
+      \verb https://www.microsoft.com/en-us/research/wp-content/uploads/2016/12/map-matching-ACM-GIS-camera-ready.pdf
+      \endverb
+      \verb{url}
+      \verb https://www.microsoft.com/en-us/research/wp-content/uploads/2016/12/map-matching-ACM-GIS-camera-ready.pdf
+      \endverb
+    \endentry
+    \entry{jabbour_bonnifait_cherfaoui_2008}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=09d2efa3519fac9f7ad24b326a97f19d}{%
+           family={Jabbour},
+           familyi={J\bibinitperiod},
+           given={Maged},
+           giveni={M\bibinitperiod}}}%
+        {{hash=5dde9a49542f125ba22f33cc9560aa1b}{%
+           family={Bonnifait},
+           familyi={B\bibinitperiod},
+           given={Philippe},
+           giveni={P\bibinitperiod}}}%
+        {{hash=5ac2e3840da415c6961a30a0927e9d1d}{%
+           family={Cherfaoui},
+           familyi={C\bibinitperiod},
+           given={Véronique},
+           giveni={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{c03c42f57c986cf3a3384a6b1051a560}
+      \strng{fullhash}{eb57fb76cc14823d1f0c35b6688c7336}
+      \strng{fullhashraw}{eb57fb76cc14823d1f0c35b6688c7336}
+      \strng{bibnamehash}{eb57fb76cc14823d1f0c35b6688c7336}
+      \strng{authorbibnamehash}{eb57fb76cc14823d1f0c35b6688c7336}
+      \strng{authornamehash}{c03c42f57c986cf3a3384a6b1051a560}
+      \strng{authorfullhash}{eb57fb76cc14823d1f0c35b6688c7336}
+      \strng{authorfullhashraw}{eb57fb76cc14823d1f0c35b6688c7336}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Journal of Intelligent Transportation Systems}
+      \field{number}{4}
+      \field{title}{Map-Matching Integrity Using Multihypothesis Road-Tracking}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{12}
+      \field{year}{2008}
+      \field{urldateera}{ce}
+      \field{pages}{189\bibrangedash 201}
+      \range{pages}{13}
+      \verb{doi}
+      \verb 10.1080/15472450802448179
+      \endverb
+      \verb{urlraw}
+      \verb https://www.hds.utc.fr/~bonnif/pdf/2008_JITS.pdf
+      \endverb
+      \verb{url}
+      \verb https://www.hds.utc.fr/~bonnif/pdf/2008_JITS.pdf
+      \endverb
+    \endentry
+    \entry{elnajjar_bonnifait_2005}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=bd11e08d4d9eb3df0e4dbb502616490d}{%
+           family={El\bibnamedelima Najjar},
+           familyi={E\bibinitperiod\bibinitdelim N\bibinitperiod},
+           given={Maan\bibnamedelima E.},
+           giveni={M\bibinitperiod\bibinitdelim E\bibinitperiod}}}%
+        {{hash=5dde9a49542f125ba22f33cc9560aa1b}{%
+           family={Bonnifait},
+           familyi={B\bibinitperiod},
+           given={Philippe},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{2a7b12cb4a8dadcb20090adb5a005805}
+      \strng{fullhash}{2a7b12cb4a8dadcb20090adb5a005805}
+      \strng{fullhashraw}{2a7b12cb4a8dadcb20090adb5a005805}
+      \strng{bibnamehash}{2a7b12cb4a8dadcb20090adb5a005805}
+      \strng{authorbibnamehash}{2a7b12cb4a8dadcb20090adb5a005805}
+      \strng{authornamehash}{2a7b12cb4a8dadcb20090adb5a005805}
+      \strng{authorfullhash}{2a7b12cb4a8dadcb20090adb5a005805}
+      \strng{authorfullhashraw}{2a7b12cb4a8dadcb20090adb5a005805}
+      \field{sortinit}{5}
+      \field{sortinithash}{20e9b4b0b173788c5dace24730f47d8c}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Autonomous Robots}
+      \field{title}{A Road-Matching Method for Precise Vehicle Localization Using Belief Theory and {Kalman} Filtering}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{19}
+      \field{year}{2005}
+      \field{urldateera}{ce}
+      \field{pages}{173\bibrangedash 191}
+      \range{pages}{19}
+      \verb{doi}
+      \verb 10.1007/s10514-005-0609-1
+      \endverb
+      \verb{urlraw}
+      \verb https://link.springer.com/article/10.1007/s10514-005-0609-1
+      \endverb
+      \verb{url}
+      \verb https://link.springer.com/article/10.1007/s10514-005-0609-1
+      \endverb
+    \endentry
+    \entry{cossaboom_etal_2012_riss_mapmatching}{article}{}{}
+      \name{author}{4}{}{%
+        {{hash=ec630ba69b9fde9701974fcb23ada70c}{%
+           family={Cossaboom},
+           familyi={C\bibinitperiod},
+           given={Matthew},
+           giveni={M\bibinitperiod}}}%
+        {{hash=23a24054b99534197c52e8da813b91c3}{%
+           family={Georgy},
+           familyi={G\bibinitperiod},
+           given={Jacques},
+           giveni={J\bibinitperiod}}}%
+        {{hash=a5059b97275c09d95460fd0ad9dd5472}{%
+           family={Karamat},
+           familyi={K\bibinitperiod},
+           given={Tashfeen},
+           giveni={T\bibinitperiod}}}%
+        {{hash=df19854ea078a59ce2a431dff0987886}{%
+           family={Noureldin},
+           familyi={N\bibinitperiod},
+           given={Aboelmagd},
+           giveni={A\bibinitperiod}}}%
+      }
+      \strng{namehash}{c66fbfeab9224869e182f2dc56475197}
+      \strng{fullhash}{243fa8bc71d56d01c301f62da04d08e6}
+      \strng{fullhashraw}{243fa8bc71d56d01c301f62da04d08e6}
+      \strng{bibnamehash}{243fa8bc71d56d01c301f62da04d08e6}
+      \strng{authorbibnamehash}{243fa8bc71d56d01c301f62da04d08e6}
+      \strng{authornamehash}{c66fbfeab9224869e182f2dc56475197}
+      \strng{authorfullhash}{243fa8bc71d56d01c301f62da04d08e6}
+      \strng{authorfullhashraw}{243fa8bc71d56d01c301f62da04d08e6}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eid}{576807}
+      \field{journaltitle}{International Journal of Navigation and Observation}
+      \field{note}{Article ID 576807}
+      \field{title}{Augmented {Kalman} Filter and Map Matching for {3D} {RISS}/{GPS} Integration for Land Vehicles}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{2012}
+      \field{year}{2012}
+      \field{urldateera}{ce}
+      \field{pages}{1\bibrangedash 16}
+      \range{pages}{16}
+      \verb{doi}
+      \verb 10.1155/2012/576807
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1155/2012/576807
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1155/2012/576807
+      \endverb
+    \endentry
+    \entry{novatel_map_aided_gps}{inproceedings}{}{}
+      \name{author}{1}{}{%
+        {{hash=eb3e4cde5fc12472968ffc27872a80b8}{%
+           family={Scott},
+           familyi={S\bibinitperiod},
+           given={Craig\bibnamedelima A.},
+           giveni={C\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Salt Lake City, UT, USA}%
+      }
+      \strng{namehash}{eb3e4cde5fc12472968ffc27872a80b8}
+      \strng{fullhash}{eb3e4cde5fc12472968ffc27872a80b8}
+      \strng{fullhashraw}{eb3e4cde5fc12472968ffc27872a80b8}
+      \strng{bibnamehash}{eb3e4cde5fc12472968ffc27872a80b8}
+      \strng{authorbibnamehash}{eb3e4cde5fc12472968ffc27872a80b8}
+      \strng{authornamehash}{eb3e4cde5fc12472968ffc27872a80b8}
+      \strng{authorfullhash}{eb3e4cde5fc12472968ffc27872a80b8}
+      \strng{authorfullhashraw}{eb3e4cde5fc12472968ffc27872a80b8}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 7th International Technical Meeting of the Satellite Division of The Institute of Navigation (ION GPS 1994)}
+      \field{month}{9}
+      \field{title}{Improved {GPS} Positioning for Motor Vehicles Through Map Matching}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{year}{1994}
+      \field{urldateera}{ce}
+      \field{pages}{1391\bibrangedash 1400}
+      \range{pages}{10}
+      \verb{urlraw}
+      \verb https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/File37/File37.pdf
+      \endverb
+      \verb{url}
+      \verb https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/File37/File37.pdf
+      \endverb
+    \endentry
+    \entry{zhang_etal_2017_robust_feedback}{article}{}{}
+      \name{author}{6}{}{%
+        {{hash=accfaf086a407bfb746d7875478d9130}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Kai},
+           giveni={K\bibinitperiod}}}%
+        {{hash=eb96d2754cddae273dd482f087734e31}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Shaojun},
+           giveni={S\bibinitperiod}}}%
+        {{hash=2502fed8988d952e189c8dd501727bda}{%
+           family={Dong},
+           familyi={D\bibinitperiod},
+           given={Yuhan},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=5c436dc5dc8dd5a2ce7b36024b4dcc3c}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Daoshun},
+           giveni={D\bibinitperiod}}}%
+        {{hash=f4db9373a5ba3555eac8a45bcd339479}{%
+           family={Zhang},
+           familyi={Z\bibinitperiod},
+           given={Yi},
+           giveni={Y\bibinitperiod}}}%
+        {{hash=ef709bbfe8a2f717fc8cffdabb4c22fb}{%
+           family={Miao},
+           familyi={M\bibinitperiod},
+           given={Lixin},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{f84f8a717f92d391f50ada63543df446}
+      \strng{fullhash}{60c28664c016d08929aa9a52e7aeb5c4}
+      \strng{fullhashraw}{60c28664c016d08929aa9a52e7aeb5c4}
+      \strng{bibnamehash}{60c28664c016d08929aa9a52e7aeb5c4}
+      \strng{authorbibnamehash}{60c28664c016d08929aa9a52e7aeb5c4}
+      \strng{authornamehash}{f84f8a717f92d391f50ada63543df446}
+      \strng{authorfullhash}{60c28664c016d08929aa9a52e7aeb5c4}
+      \strng{authorfullhashraw}{60c28664c016d08929aa9a52e7aeb5c4}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IET Intelligent Transport Systems}
+      \field{number}{10}
+      \field{title}{Vehicle positioning system with multi-hypothesis map matching and robust feedback}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{11}
+      \field{year}{2017}
+      \field{urldateera}{ce}
+      \field{pages}{649\bibrangedash 658}
+      \range{pages}{10}
+      \verb{doi}
+      \verb 10.1049/iet-its.2017.0072
+      \endverb
+      \verb{urlraw}
+      \verb https://digital-library.theiet.org/doi/10.1049/iet-its.2017.0072
+      \endverb
+      \verb{url}
+      \verb https://digital-library.theiet.org/doi/10.1049/iet-its.2017.0072
+      \endverb
+    \endentry
+    \entry{wang_chen_weng_2025_mmf}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=47020195415190ed10657a579ce019be}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Jingxian},
+           giveni={J\bibinitperiod}}}%
+        {{hash=5bf12a6430af7e24a6e87a8bceee4d75}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Wu},
+           giveni={W\bibinitperiod}}}%
+        {{hash=62ccef7edb4ef923306e6a07e814cb92}{%
+           family={Weng},
+           familyi={W\bibinitperiod},
+           given={Duojie},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{5174f0da0e683eb0b0f98c8bd17f89c9}
+      \strng{fullhash}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \strng{fullhashraw}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \strng{bibnamehash}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \strng{authorbibnamehash}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \strng{authornamehash}{5174f0da0e683eb0b0f98c8bd17f89c9}
+      \strng{authorfullhash}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \strng{authorfullhashraw}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Measurement}
+      \field{title}{{GNSS}/{IMU}/map-matching feedback integration with adaptive {GNSS} accuracy estimation by using low-quality sensors for vehicle localization in urban canyon}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{240}
+      \field{year}{2025}
+      \field{urldateera}{ce}
+      \field{pages}{115541}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1016/j.measurement.2024.115541
+      \endverb
+      \verb{urlraw}
+      \verb https://www.sciencedirect.com/science/article/pii/S026322412401426X
+      \endverb
+      \verb{url}
+      \verb https://www.sciencedirect.com/science/article/pii/S026322412401426X
+      \endverb
+    \endentry
+    \entry{kassas_etal_2020}{article}{}{}
+      \name{author}{5}{}{%
+        {{hash=cff6891972a79c5226d736f089b4eb56}{%
+           family={Kassas},
+           familyi={K\bibinitperiod},
+           given={Zaher\bibnamedelimb Zak\bibnamedelima M.},
+           giveni={Z\bibinitperiod\bibinitdelim Z\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=07a74bef92b305af0c89dd7016f49457}{%
+           family={Maaref},
+           familyi={M\bibinitperiod},
+           given={Mahdi},
+           giveni={M\bibinitperiod}}}%
+        {{hash=18b34d1c05818c019fa8d7736f470869}{%
+           family={Morales},
+           familyi={M\bibinitperiod},
+           given={Joshua\bibnamedelima J.},
+           giveni={J\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=a2d541c616d5deba05dfcab8c3881c18}{%
+           family={Khalife},
+           familyi={K\bibinitperiod},
+           given={Joe\bibnamedelima J.},
+           giveni={J\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=70002c09c88adebac1d5e1c26ec90d32}{%
+           family={Shamei},
+           familyi={S\bibinitperiod},
+           given={Kimia},
+           giveni={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{52518e808447125e30df49ef610264b5}
+      \strng{fullhash}{d1c7049eac1d3308e8f414b0ead3f375}
+      \strng{fullhashraw}{d1c7049eac1d3308e8f414b0ead3f375}
+      \strng{bibnamehash}{d1c7049eac1d3308e8f414b0ead3f375}
+      \strng{authorbibnamehash}{d1c7049eac1d3308e8f414b0ead3f375}
+      \strng{authornamehash}{52518e808447125e30df49ef610264b5}
+      \strng{authorfullhash}{d1c7049eac1d3308e8f414b0ead3f375}
+      \strng{authorfullhashraw}{d1c7049eac1d3308e8f414b0ead3f375}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{IEEE Intelligent Transportation Systems Magazine}
+      \field{number}{3}
+      \field{title}{Robust vehicular localization and map matching in urban environments through {IMU}, {GNSS}, and cellular signals}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{12}
+      \field{year}{2020}
+      \field{urldateera}{ce}
+      \field{pages}{36\bibrangedash 52}
+      \range{pages}{17}
+      \verb{doi}
+      \verb 10.1109/MITS.2020.2994110
+      \endverb
+      \verb{urlraw}
+      \verb https://its.uci.edu/research_products/published-journal-article-robust-vehicular-localization-and-map-matching-in-urban-environments-through-imu-gnss-and-cellular-signals/
+      \endverb
+      \verb{url}
+      \verb https://its.uci.edu/research_products/published-journal-article-robust-vehicular-localization-and-map-matching-in-urban-environments-through-imu-gnss-and-cellular-signals/
+      \endverb
+    \endentry
+    \entry{vangorp_etal_2025_neural_augmented_kf}{inproceedings}{}{}
+      \name{author}{4}{}{%
+        {{hash=26faebefe42609f82afa8177994445be}{%
+           family={Gorp},
+           familyi={G\bibinitperiod},
+           given={Hans},
+           giveni={H\bibinitperiod},
+           prefix={van},
+           prefixi={v\bibinitperiod}}}%
+        {{hash=bbe48e0a8317b009e6d4b4b8f3ae3977}{%
+           family={Belli},
+           familyi={B\bibinitperiod},
+           given={Davide},
+           giveni={D\bibinitperiod}}}%
+        {{hash=e065fd11f2b97bff5c7c7c210713443e}{%
+           family={Jalalirad},
+           familyi={J\bibinitperiod},
+           given={Amir},
+           giveni={A\bibinitperiod}}}%
+        {{hash=2382d05424ff7ef052a8c2b1654d179a}{%
+           family={Major},
+           familyi={M\bibinitperiod},
+           given={Bence},
+           giveni={B\bibinitperiod}}}%
+      }
+      \strng{namehash}{f33523d44358c8dea811c34428af1c93}
+      \strng{fullhash}{5a265cb0b06e41cb83bbe481924cc513}
+      \strng{fullhashraw}{5a265cb0b06e41cb83bbe481924cc513}
+      \strng{bibnamehash}{5a265cb0b06e41cb83bbe481924cc513}
+      \strng{authorbibnamehash}{5a265cb0b06e41cb83bbe481924cc513}
+      \strng{authornamehash}{f33523d44358c8dea811c34428af1c93}
+      \strng{authorfullhash}{5a265cb0b06e41cb83bbe481924cc513}
+      \strng{authorfullhashraw}{5a265cb0b06e41cb83bbe481924cc513}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the 42nd International Conference on Machine Learning}
+      \field{series}{Proceedings of Machine Learning Research}
+      \field{title}{Neural Augmented {Kalman} Filters for Road Network assisted {GNSS} positioning}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{267}
+      \field{year}{2025}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://openreview.net/pdf/8cc1eb7371bd96377a3844b78fa0f4d5ab9dec9d.pdf
+      \endverb
+      \verb{url}
+      \verb https://openreview.net/pdf/8cc1eb7371bd96377a3844b78fa0f4d5ab9dec9d.pdf
+      \endverb
+    \endentry
+    \entry{valhalla_meili_docs}{online}{}{}
+      \list{organization}{1}{%
+        {Valhalla Project}%
+      }
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labeltitlesource}{title}
+      \field{title}{Algorithms -- Valhalla {Meili} Map Matching Documentation}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://valhalla.github.io/valhalla/meili/algorithms/
+      \endverb
+      \verb{url}
+      \verb https://valhalla.github.io/valhalla/meili/algorithms/
+      \endverb
+    \endentry
+    \entry{saki_hagen_2022}{article}{}{}
+      \name{author}{2}{}{%
+        {{hash=b6c5b0622ad380ee7cce7a841380360d}{%
+           family={Saki},
+           familyi={S\bibinitperiod},
+           given={Siavash},
+           giveni={S\bibinitperiod}}}%
+        {{hash=67cfbf07fb5424cb4b7340878d4da243}{%
+           family={Hagen},
+           familyi={H\bibinitperiod},
+           given={Tobias},
+           giveni={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{9e05e736d3dec500adda16f82125373d}
+      \strng{fullhash}{9e05e736d3dec500adda16f82125373d}
+      \strng{fullhashraw}{9e05e736d3dec500adda16f82125373d}
+      \strng{bibnamehash}{9e05e736d3dec500adda16f82125373d}
+      \strng{authorbibnamehash}{9e05e736d3dec500adda16f82125373d}
+      \strng{authornamehash}{9e05e736d3dec500adda16f82125373d}
+      \strng{authorfullhash}{9e05e736d3dec500adda16f82125373d}
+      \strng{authorfullhashraw}{9e05e736d3dec500adda16f82125373d}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{SN Computer Science}
+      \field{note}{Article number 415}
+      \field{title}{A Practical Guide to an Open-Source Map-Matching Approach for Big {GPS} Data}
+      \field{urlday}{23}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{volume}{3}
+      \field{year}{2022}
+      \field{urldateera}{ce}
+      \field{pages}{415}
+      \range{pages}{1}
+      \verb{doi}
+      \verb 10.1007/s42979-022-01340-5
+      \endverb
+      \verb{urlraw}
+      \verb https://link.springer.com/article/10.1007/s42979-022-01340-5
+      \endverb
+      \verb{url}
+      \verb https://link.springer.com/article/10.1007/s42979-022-01340-5
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

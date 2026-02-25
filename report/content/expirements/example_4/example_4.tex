@@ -1,0 +1,20 @@
+\subsection{Noise level $\alpha = 4\,\mathrm{m}$}
+\label{subsec:alpha4}
+
+Figure~\ref{fig:ape_alpha4} shows the representative result for $\alpha = 4\,\mathrm{m}$. In this moderate-noise regime, map matching typically reduces
+lateral dispersion by constraining fixes to the road geometry, which can lower APE when the correct road segment is selected. However, the snapped solution can still
+exhibit outliers when the noisy observation is closer to an incorrect candidate edge in ambiguous topology (e.g., parallel roads, dense intersections, or nearby ramps).
+In such cases, the snapped position may become biased relative to the ground truth even if the raw noisy fix remains closer. This behavior motivates using the match confidence/certainty
+signal as a gating feature for downstream fusion, rather than applying snapped fixes unconditionally.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}[b]{0.95\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{ape_alpha_4m.jpeg}
+    \caption{Some caption}
+    \label{fig:ape_alpha4}
+  \end{subfigure}
+  \caption{Absolute position error against ground-truth coordinates for $\alpha = 4\,\mathrm{m}$, comparing the noisy GPS fixes to the Valhalla map-matched (snapped) positions.}
+  \label{fig:ape_alpha4}
+\end{figure}

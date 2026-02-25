@@ -7,7 +7,7 @@ services:
     tty: true
     stdin_open: true
 
-    gpus: all   # ← THIS is the correct modern way to enable GPU!
+    gpus: all
 
     volumes:
       - ./:/workspaces/seminar_project
@@ -28,3 +28,18 @@ services:
       - /dev/dri:/dev/dri
 
     network_mode: host
+
+  valhalla:
+    # Corrected image path:
+    image: ghcr.io/gis-ops/docker-valhalla/valhalla:latest
+    container_name: valhalla
+    ports:
+      - "8002:8002"
+    environment:
+      - tile_urls=https://download.geofabrik.de/europe/austria-latest.osm.pbf
+      - build_admins=True
+      - build_time_zones=True
+      - serve_tiles=True
+    volumes:
+      - ./mapproxy/valhalla_data:/custom_files
+      - ./mapproxy/valhalla.json:/config/valhalla.json
