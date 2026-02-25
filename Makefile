@@ -1,8 +1,8 @@
 .PHONY: start simulate snap
+
 start:
 	@echo "Starting tryout"
-	@${MAKE} simulate & ${MAKE} snap
-
+	@$(MAKE) -j2 simulate snap
 
 simulate:
 	@echo "Simulate GPS data"
@@ -11,4 +11,3 @@ simulate:
 snap:
 	@echo "Starting map matching"
 	@python3 python/src/main.py
-
