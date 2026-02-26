@@ -87,6 +87,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-humble-rviz-satellite \
     ros-humble-plotjuggler-ros \
     ros-humble-rviz2 \
+    # Json
+    nlohmann-json3-dev \
     # MAVS integration
     ros-humble-ackermann-msgs && rm -rf /var/lib/apt/lists/*
 
