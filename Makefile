@@ -1,4 +1,4 @@
-.PHONY: start simulate snap
+.PHONY: start simulate snap analyse
 
 start:
 	@echo "Starting tryout"
@@ -11,3 +11,7 @@ simulate:
 snap:
 	@echo "Starting map matching"
 	@python3 python/src/main.py
+
+analyse:
+	@echo "Start analyse the .jsonl"
+	@python3 python/src/anlyse/visualize.py
