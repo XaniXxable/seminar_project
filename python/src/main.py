@@ -69,10 +69,16 @@ class ValhallaVisualizer(Node):
 
     def __init__(self):
         super().__init__("valhalla_map_snap_publisher")
-
+        self._init_parameters()
+        
+         # --- Runtime state ---
         self._save_loc: Optional[Path] = None
         self.origin_x_utm: Optional[float] = None
         self.origin_y_utm: Optional[float] = None
+        self.gps_history: List[Dict[str, float]] = []
+        self._last_navsat: Optional[NavSatFix] = None
+        self._last_gps_seq = None
+        self._last_gps_stamp: Optional[Time] = None
 
         p = self.get_parameter
 
