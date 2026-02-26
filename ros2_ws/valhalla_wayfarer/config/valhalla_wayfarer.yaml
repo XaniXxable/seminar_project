@@ -1,0 +1,18 @@
+valhalla_wayfarer:
+  ros__parameters:
+    valhalla:
+      base_url: "http://localhost:8002"
+      route_path: "/route"
+      trace_attributes_path: "/trace_attributes"
+      timeout_ms: 3000
+
+    polyline:
+      precision: 6
+
+    attributes:
+      enabled_groups:
+        - "geometry"
+        - "edges.basic"
+        - "edges.flags"
+        - "admin"
+        - "raw_json"

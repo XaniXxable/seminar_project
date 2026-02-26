@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>valhalla_wayfarer</name>
+  <version>0.0.1</version>
+  <description>C++ Valhalla bridge: Action servers + topic publishers for /route and /trace_attributes.</description>
+
+  <maintainer email="matthias.hemmer@gmail.com">Matthias Hemmer</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>rclcpp_action</depend>
+  <depend>std_msgs</depend>
+
+  <depend>ros2_valhalla_msg</depend>
+
+  <depend>cpr</depend>
+  <depend>nlohmann_json</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
