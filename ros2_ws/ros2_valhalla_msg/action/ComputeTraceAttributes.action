@@ -1,0 +1,17 @@
+# Goal
+string request_id
+
+ros2_valhalla_msg/TraceInputPoint[] input
+
+---
+# Result
+string request_id
+bool ok
+string status_message
+string error_code   # empty if ok
+
+---
+# Feedback
+string state        # ACCEPTED, CALLING_VALHALLA, DECODING, COMPUTING_CONFIDENCE, PUBLISHING, DONE, FAILED
+uint32 processed_points
+uint32 total_points

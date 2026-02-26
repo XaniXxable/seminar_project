@@ -1,0 +1,3 @@
+[submodule "ros2_ws/valhalla_wayfarer/third_party/cpr"]
+	path = ros2_ws/valhalla_wayfarer/third_party/cpr
+	url = https://github.com/libcpr/cpr.git

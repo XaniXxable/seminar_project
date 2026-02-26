@@ -1,0 +1,16 @@
+# Correlation: optional. If empty, server generates one.
+string request_id
+
+ros2_valhalla_msg/Wgs84PointStamped start
+ros2_valhalla_msg/Wgs84PointStamped goal
+
+---
+# Result
+string request_id
+bool ok
+string status_message
+string error_code   # empty if ok
+
+---
+# Feedback
+string state        # e.g., ACCEPTED, CALLING_VALHALLA, DECODING, PUBLISHING, DONE, FAILED
