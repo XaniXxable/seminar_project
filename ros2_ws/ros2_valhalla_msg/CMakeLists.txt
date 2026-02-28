@@ -20,6 +20,8 @@ set(msg_files
   "msg/TraceShapePoint.msg"
   "msg/Wgs84Point.msg"
   "msg/Wgs84PointStamped.msg"
+  "msg/CostingOptions.msg"
+  "msg/ShapeMatchOptions.msg"
 )
 
 set(action_files

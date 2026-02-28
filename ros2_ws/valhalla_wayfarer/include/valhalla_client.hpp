@@ -2,7 +2,7 @@
 
 #include <string>
 #include <nlohmann/json.hpp>
-#include "valhalla_wayfarer/types.hpp"
+#include "types.hpp"
 
 namespace valhalla_wayfarer
 {

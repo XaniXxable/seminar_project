@@ -1,0 +1,12 @@
+uint8 AUTO=0
+uint8 AUTO_SHORTER=1
+uint8 BICYCLE=2
+uint8 PEDESTRIAN=3
+uint8 MOTORCYCLE=4
+uint8 TRUCK=5
+uint8 BUS=6
+uint8 TAXI=7
+uint8 MOTOR_SCOOTER=8
+uint8 TRANSIT=9
+
+uint8 costing_option

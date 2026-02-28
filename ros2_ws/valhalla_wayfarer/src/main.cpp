@@ -1,5 +1,5 @@
 #include <rclcpp/rclcpp.hpp>
-#include "valhalla_wayfarer/wayfarer_node.hpp"
+#include "wayfarer_node.hpp"
 
 int main(int argc, char** argv)
 {

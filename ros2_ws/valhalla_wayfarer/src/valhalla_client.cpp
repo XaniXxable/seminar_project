@@ -1,4 +1,4 @@
-#include "valhalla_wayfarer/valhalla_client.hpp"
+#include "valhalla_client.hpp"
 
 #include <cpr/cpr.h>
 

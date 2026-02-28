@@ -35,7 +35,11 @@ set(CPR_BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
 set(CPR_USE_SYSTEM_CURL ON CACHE BOOL "" FORCE)
 add_subdirectory(third_party/cpr)
 
-include_directories(include)
+# Include directories
+include_directories(
+  include
+  ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
 
 add_executable(valhalla_wayfarer_node
   src/main.cpp
@@ -44,6 +48,8 @@ add_executable(valhalla_wayfarer_node
   src/polyline_decode.cpp
   src/certainty_model.cpp
   src/filters.cpp
+  src/thread_pool.cpp
+  src/http_client.cpp
 )
 
 ament_target_dependencies(valhalla_wayfarer_node

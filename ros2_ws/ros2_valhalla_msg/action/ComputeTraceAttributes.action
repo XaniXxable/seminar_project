@@ -1,7 +1,10 @@
 # Goal
 string request_id
 
-ros2_valhalla_msg/TraceInputPoint[] input
+ros2_valhalla_msg/TraceInputPoint[] shape
+ros2_valhalla_msg/CostingOptions costing
+ros2_valhalla_msg/ShapeMatchOptions shape_match
+uint64 search_radius
 
 ---
 # Result

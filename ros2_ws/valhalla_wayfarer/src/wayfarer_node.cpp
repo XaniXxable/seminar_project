@@ -1,71 +1,233 @@
-#include "valhalla_wayfarer/wayfarer_node.hpp"
+#include "wayfarer_node.hpp"
+
+#include <nlohmann/json.hpp>
+
+using json = nlohmann::json;
 
 namespace valhalla_wayfarer
 {
-WayfarerNode::WayfarerNode()
-: rclcpp::Node("valhalla_wayfarer")
-{
-  route_pub_ = this->create_publisher<ros2_valhalla_msg::msg::RouteResult>("/valhalla/route", 10);
-  trace_pub_ = this->create_publisher<ros2_valhalla_msg::msg::TraceResult>("/valhalla/trace_attributes", 10);
+  WayfarerNode::WayfarerNode()
+      : rclcpp::Node("valhalla_wayfarer"), thread_pool_(5)
+  {
+    this->declare_node_parameters();
+    this->set_node_parameters();
 
-  route_server_ = rclcpp_action::create_server<ComputeRoute>(
-    this,
-    "/valhalla/compute_route",
-    std::bind(&WayfarerNode::on_route_goal, this, std::placeholders::_1, std::placeholders::_2),
-    std::bind(&WayfarerNode::on_route_cancel, this, std::placeholders::_1),
-    std::bind(&WayfarerNode::on_route_accepted, this, std::placeholders::_1)
-  );
+    rcutils_logging_set_logger_level(this->get_logger().get_name(), RCUTILS_LOG_SEVERITY_DEBUG);
 
-  trace_server_ = rclcpp_action::create_server<ComputeTraceAttributes>(
-    this,
-    "/valhalla/compute_trace_attributes",
-    std::bind(&WayfarerNode::on_trace_goal, this, std::placeholders::_1, std::placeholders::_2),
-    std::bind(&WayfarerNode::on_trace_cancel, this, std::placeholders::_1),
-    std::bind(&WayfarerNode::on_trace_accepted, this, std::placeholders::_1)
-  );
-}
+    this->route_pub_ = this->create_publisher<ros2_valhalla_msg::msg::RouteResult>("/valhalla/route", 10);
+    this->trace_pub_ = this->create_publisher<ros2_valhalla_msg::msg::TraceResult>("/valhalla/trace_attributes", 10);
 
-rclcpp_action::GoalResponse WayfarerNode::on_route_goal(
-  const rclcpp_action::GoalUUID&, std::shared_ptr<const ComputeRoute::Goal>)
-{
-  return rclcpp_action::GoalResponse::ACCEPT_AND_EXECUTE;
-}
+    this->route_server_ = rclcpp_action::create_server<ComputeRoute>(
+        this,
+        "/valhalla/compute_route",
+        std::bind(&WayfarerNode::on_route_goal, this, std::placeholders::_1, std::placeholders::_2),
+        std::bind(&WayfarerNode::on_route_cancel, this, std::placeholders::_1),
+        std::bind(&WayfarerNode::on_route_accepted, this, std::placeholders::_1));
 
-rclcpp_action::CancelResponse WayfarerNode::on_route_cancel(
-  const std::shared_ptr<GoalHandleRoute>)
-{
-  return rclcpp_action::CancelResponse::ACCEPT;
-}
+    this->trace_server_ = rclcpp_action::create_server<ComputeTraceAttributes>(
+        this,
+        "/valhalla/compute_trace_attributes",
+        std::bind(&WayfarerNode::on_trace_goal, this, std::placeholders::_1, std::placeholders::_2),
+        std::bind(&WayfarerNode::on_trace_cancel, this, std::placeholders::_1),
+        std::bind(&WayfarerNode::on_trace_accepted, this, std::placeholders::_1));
+  }
 
-void WayfarerNode::on_route_accepted(const std::shared_ptr<GoalHandleRoute> gh)
-{
-  std::thread{std::bind(&WayfarerNode::exec_route, this, gh)}.detach();
-}
+  void WayfarerNode::declare_node_parameters()
+  {
+    this->valhalla_base_url_ = this->declare_parameter<std::string>("valhalla.base_url", "http://localhost:8002");
+    this->valhalla_route_path_ = this->declare_parameter<std::string>("valhalla.route_path", "/route");
+    this->valhalla_trace_attributes_path_ = this->declare_parameter<std::string>("valhalla.trace_attributes_path", "/trace_attributes");
+    this->valhalla_timeout_ms_ = this->declare_parameter<int>("valhalla.timeout_ms", 3000);
+    this->polyline_precision_ = this->declare_parameter<int>("polyline.precision", 6);
+    this->attribute_enabled_groups_ = this->declare_parameter<std::vector<std::string>>("attributes.enabled_groups", std::vector<std::string>{});
+  }
 
-rclcpp_action::GoalResponse WayfarerNode::on_trace_goal(
-  const rclcpp_action::GoalUUID&, std::shared_ptr<const ComputeTraceAttributes::Goal>)
-{
-  return rclcpp_action::GoalResponse::ACCEPT_AND_EXECUTE;
-}
+  void WayfarerNode::set_node_parameters()
+  {
+    this->get_parameter("valhalla.base_url", this->valhalla_base_url_);
+    this->get_parameter("valhalla.route_path", this->valhalla_route_path_);
+    this->get_parameter("valhalla.trace_attributes_path", this->valhalla_trace_attributes_path_);
+    this->get_parameter("valhalla.timeout_ms", this->valhalla_timeout_ms_);
 
-rclcpp_action::CancelResponse WayfarerNode::on_trace_cancel(
-  const std::shared_ptr<GoalHandleTrace>)
-{
-  return rclcpp_action::CancelResponse::ACCEPT;
-}
+    this->get_parameter("polyline.precision", this->polyline_precision_);
 
-void WayfarerNode::on_trace_accepted(const std::shared_ptr<GoalHandleTrace> gh)
-{
-  std::thread{std::bind(&WayfarerNode::exec_trace, this, gh)}.detach();
-}
+    this->get_parameter("attributes.enabled_groups", this->attribute_enabled_groups_);
 
-void WayfarerNode::exec_route(const std::shared_ptr<GoalHandleRoute>)
-{
-  // TODO
-}
+    RCLCPP_INFO(this->get_logger(), "Valhalla Base URL: %s", this->valhalla_base_url_.c_str());
+    RCLCPP_INFO(this->get_logger(), "Valhalla Route Path: %s", this->valhalla_route_path_.c_str());
+    RCLCPP_INFO(this->get_logger(), "Valhalla Trace Attributes Path: %s", this->valhalla_trace_attributes_path_.c_str());
+    RCLCPP_INFO(this->get_logger(), "Valhalla Timeout (ms): %d", this->valhalla_timeout_ms_);
 
-void WayfarerNode::exec_trace(const std::shared_ptr<GoalHandleTrace>)
-{
-  // TODO
-}
-}  // namespace valhalla_wayfarer
+    RCLCPP_INFO(this->get_logger(), "Polyline Precision: %d", this->polyline_precision_);
+
+    std::string enabled_groups_str;
+    for (const auto &group : this->attribute_enabled_groups_)
+    {
+      enabled_groups_str += group + ", ";
+    }
+    RCLCPP_INFO(this->get_logger(), "Enabled Attribute Groups: %s", enabled_groups_str.c_str());
+  }
+
+  rclcpp_action::GoalResponse WayfarerNode::on_route_goal(
+      const rclcpp_action::GoalUUID &, std::shared_ptr<const ComputeRoute::Goal> goal)
+  {
+    RCLCPP_INFO(this->get_logger(), "Received goal request with request_id: %s", goal->request_id.c_str());
+    return rclcpp_action::GoalResponse::ACCEPT_AND_EXECUTE;
+  }
+
+  rclcpp_action::CancelResponse WayfarerNode::on_route_cancel(
+      const std::shared_ptr<GoalHandleRoute>)
+  {
+    RCLCPP_INFO(this->get_logger(), "Received request to cancel goal");
+    return rclcpp_action::CancelResponse::ACCEPT;
+  }
+
+  rclcpp_action::GoalResponse WayfarerNode::on_trace_goal(
+      const rclcpp_action::GoalUUID &, std::shared_ptr<const ComputeTraceAttributes::Goal>)
+  {
+    RCLCPP_INFO(this->get_logger(), "Goal accepted, executing...");
+    return rclcpp_action::GoalResponse::ACCEPT_AND_EXECUTE;
+  }
+
+  rclcpp_action::CancelResponse WayfarerNode::on_trace_cancel(
+      const std::shared_ptr<GoalHandleTrace>)
+  {
+    return rclcpp_action::CancelResponse::ACCEPT;
+  }
+
+  void WayfarerNode::on_route_accepted(const std::shared_ptr<GoalHandleRoute> goal_handle)
+  {
+    this->thread_pool_.enqueue([this, goal_handle]
+                               { this->exec_route(goal_handle); });
+  }
+
+  void WayfarerNode::on_trace_accepted(const std::shared_ptr<GoalHandleTrace> goal_handle)
+  {
+    // TODO check if more than 1 shape is provided.
+    this->thread_pool_.enqueue([this, goal_handle]
+                               { this->exec_trace(goal_handle); });
+  }
+
+  void WayfarerNode::exec_route(const std::shared_ptr<GoalHandleRoute> goal_handle)
+  {
+
+    auto goal = goal_handle->get_goal();
+    auto start = goal->start;
+
+    std::string url = this->valhalla_base_url_ + this->valhalla_route_path_;
+    std::string request_data = "";
+
+    try
+    {
+      std::string response = this->http_client_.post(url, request_data);
+    }
+    catch (const std::exception &e)
+    {
+      RCLCPP_ERROR(this->get_logger(), "HTTP request failed: %s", e.what());
+    }
+  }
+
+  void WayfarerNode::exec_trace(const std::shared_ptr<GoalHandleTrace> goal_handle)
+  {
+    auto goal = goal_handle->get_goal();
+    std::string request_id = goal->request_id;
+    auto input = goal->shape;
+
+    RCLCPP_INFO(this->get_logger(), "Executing trace ");
+    RCLCPP_INFO(this->get_logger(), "\t request_id: %s", request_id.c_str());
+    RCLCPP_INFO(this->get_logger(), "\t costing: %d", goal->costing.costing_option);
+    RCLCPP_INFO(this->get_logger(), "\t shape match: %d", goal->shape_match.shape_match_option);
+    RCLCPP_INFO(this->get_logger(), "\t search radius: %ld", goal->search_radius);
+
+    for (size_t i = 0; i < input.size(); ++i)
+    {
+      const auto &input_point = input[i];
+      RCLCPP_DEBUG(this->get_logger(), "Input point %zu: lat=%f, lon=%f", i, input_point.fix.point.lat, input_point.fix.point.lon);
+    }
+
+    auto request = this->construct_request_trace_data(goal);
+
+    std::string url = this->valhalla_base_url_ + this->valhalla_trace_attributes_path_;
+
+    try
+    {
+      std::string response = this->http_client_.post(url, request);
+      RCLCPP_DEBUG(this->get_logger(), "Valhalla Response JSON: \n%s", response.c_str());
+    }
+    catch (const std::exception &e)
+    {
+      RCLCPP_ERROR(this->get_logger(), "HTTP request failed: %s", e.what());
+    }
+  }
+
+  std::string WayfarerNode::construct_request_trace_data(const std::shared_ptr<const ComputeTraceAttributes::Goal> &goal)
+  {
+    json request;
+    auto shape_points = goal->shape;
+    auto costing = goal->costing.costing_option;
+    auto shape_match = goal->shape_match.shape_match_option;
+
+    json shape = json::array();
+    for (const auto &point : shape_points)
+    {
+      shape.push_back({{"lat", point.fix.point.lat},
+                       {"lon", point.fix.point.lon}});
+    }
+    request["shape"] = shape;
+    request["costing"] = this->costing_option_to_string(costing);
+    request["shape_match"] = this->shape_match_option_to_string(shape_match);
+    // TODO: Also make filters editable
+    request["filters"] = {
+        {"attributes", {"edge.way_id", "edge.names", "edge.speed", "edge.lane_count", "edge.surface", "shape"}}};
+
+    std::string request_str = request.dump(4);
+    RCLCPP_DEBUG(this->get_logger(), "Valhalla Request JSON: \n%s", request_str.c_str());
+
+    return request_str;
+  }
+
+  std::string WayfarerNode::costing_option_to_string(uint8_t costing_option)
+  {
+    switch (costing_option)
+    {
+    case ros2_valhalla_msg::msg::CostingOptions::AUTO:
+      return "auto";
+    case ros2_valhalla_msg::msg::CostingOptions::AUTO_SHORTER:
+      return "auto_shorter";
+    case ros2_valhalla_msg::msg::CostingOptions::BICYCLE:
+      return "bicycle";
+    case ros2_valhalla_msg::msg::CostingOptions::PEDESTRIAN:
+      return "pedestrian";
+    case ros2_valhalla_msg::msg::CostingOptions::MOTORCYCLE:
+      return "motorcycle";
+    case ros2_valhalla_msg::msg::CostingOptions::TRUCK:
+      return "truck";
+    case ros2_valhalla_msg::msg::CostingOptions::BUS:
+      return "bus";
+    case ros2_valhalla_msg::msg::CostingOptions::TAXI:
+      return "taxi";
+    case ros2_valhalla_msg::msg::CostingOptions::MOTOR_SCOOTER:
+      return "motor_scooter";
+    case ros2_valhalla_msg::msg::CostingOptions::TRANSIT:
+      return "transit";
+    default:
+      return "unknown";
+    }
+  }
+
+  std::string WayfarerNode::shape_match_option_to_string(uint8_t shape_match_option)
+  {
+    switch (shape_match_option)
+    {
+    case ros2_valhalla_msg::msg::ShapeMatchOptions::WALK:
+      return "walk";
+    case ros2_valhalla_msg::msg::ShapeMatchOptions::DRIVE:
+      return "drive";
+    case ros2_valhalla_msg::msg::ShapeMatchOptions::MAP_SNAP:
+      return "map_snap";
+    default:
+      return "UNKunknownNOWN";
+    }
+  }
+
+} // namespace valhalla_wayfarer
