@@ -8,8 +8,6 @@ find_package(std_msgs REQUIRED)
 set(msg_files
   "msg/Covariance2D.msg"
   "msg/PolylineWgs84Stamped.msg"
-  "msg/RouteLeg.msg"
-  "msg/RouteManeuver.msg"
   "msg/RouteResult.msg"
   "msg/TraceAdmin.msg"
   "msg/TraceEdge.msg"

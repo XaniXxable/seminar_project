@@ -7,7 +7,6 @@
 
 namespace valhalla_wayfarer
 {
-
     std::string road_class_to_string(uint8_t road_class)
     {
         switch (road_class)

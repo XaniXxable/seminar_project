@@ -133,6 +133,7 @@ namespace valhalla_wayfarer
   void WayfarerNode::exec_trace(const std::shared_ptr<GoalHandleTrace> goal_handle)
   {
     auto goal = goal_handle->get_goal();
+    auto filter_attributes = goal->edge_filters.attributes;
     std::string request_id = goal->request_id;
     auto input = goal->shape;
 
@@ -151,7 +152,7 @@ namespace valhalla_wayfarer
       result->ok = true;
       result->status_message = "Trace attributes computed successfully";
 
-      this->parse_response(response, result);
+      this->parse_response(response, result, filter_attributes);
 
       goal_handle->succeed(result);
       RCLCPP_INFO(this->get_logger(), "Trace goal succeeded for request_id: %s", request_id.c_str());
@@ -196,7 +197,7 @@ namespace valhalla_wayfarer
     return request_str;
   }
 
-  void WayfarerNode::parse_response(const std::string &response, const std::shared_ptr<ComputeTraceAttributes::Result> &result)
+  void WayfarerNode::parse_response(const std::string &response, const std::shared_ptr<ComputeTraceAttributes::Result> &result, const uint64_t attr_bitmask)
   {
     try
     {
@@ -221,32 +222,48 @@ namespace valhalla_wayfarer
         result->matched_points.push_back(matched_point);
       }
 
-      for (const auto &edge : resp_josn.at("edges"))
+      if (!resp_josn.at("edges").empty())
       {
-        try
-        {
-          ros2_valhalla_msg::msg::TraceEdge edge_info;
-          edge_info.edge_index = edge.at("id").get<uint32_t>();
-          edge_info.way_id = std::to_string(edge.at("way_id").get<int64_t>());
-          edge_info.road_name = edge.at("names").at(0).get<std::string>();
-          edge_info.road_class = valhalla_wayfarer::string_to_road_class(edge["road_class"].get<std::string>());
-          edge_info.is_oneway = edge.at("forward").get<bool>();
-          edge_info.length_m = edge.at("length").get<double>();
-          edge_info.speed_mps = edge.at("speed").get<double>();
-
-          result->edges.push_back(edge_info);
-        }
-        // TODO Make this more specific
-        catch (const json::out_of_range) // Simple fix for not present values. Possible to exclude them.
-        {
-          continue;
-        }
+        RCLCPP_INFO(this->get_logger(), "Edges:");
       }
+
+      auto attributes = bitmask_to_attribute_list(attr_bitmask);
+      auto trimmed_attributes = this->trim_edge_prefix(attributes);
+      // for (const auto &edge : resp_josn["edges"])
+      // {
+      //   ros2_valhalla_msg::msg::TraceEdge edge_info;
+        // edge_info.edge_index = edge.at("id").get<uint32_t>();
+        // edge_info.way_id = std::to_string(edge.at("way_id").get<int64_t>());
+        // edge_info.road_name = edge.at("names").at(0).get<std::string>();
+        // edge_info.road_class = valhalla_wayfarer::string_to_road_class(edge["road_class"].get<std::string>());
+        // edge_info.length_m = edge.at("length").get<double>();
+        // edge_info.speed_mps = edge.at("speed").get<double>();
+
+        // result->edges.push_back(edge_info);
+      // }
     }
     catch (const std::exception &e)
     {
       RCLCPP_ERROR(rclcpp::get_logger("valhalla_wayfarer"), "Failed to parse response: %s", e.what());
     }
+  }
+
+  std::vector<std::string> WayfarerNode::trim_edge_prefix(const std::vector<std::string> &attributes)
+  {
+    std::vector<std::string> trimmed;
+    const std::string prefix = "edge.";
+    for (const auto &attr : attributes)
+    {
+      if (attr.compare(0, prefix.size(), prefix) == 0)
+      {
+        trimmed.push_back(attr.substr(prefix.size()));
+      }
+      else
+      {
+        trimmed.push_back(attr);
+      }
+    }
+    return trimmed;
   }
 
 } // namespace valhalla_wayfarer

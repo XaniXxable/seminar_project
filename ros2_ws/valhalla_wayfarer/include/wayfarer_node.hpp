@@ -69,7 +69,8 @@ namespace valhalla_wayfarer
     void set_node_parameters();
 
     std::string construct_request_trace_data(const std::shared_ptr<const ComputeTraceAttributes::Goal>& goal);
-    void parse_response(const std::string &response, const std::shared_ptr<ComputeTraceAttributes::Result> &result);
+    void parse_response(const std::string &response, const std::shared_ptr<ComputeTraceAttributes::Result> &result, const uint64_t attr_bitmask);
+    std::vector<std::string> trim_edge_prefix(const std::vector<std::string> &attributes);
   };
 } // namespace valhalla_wayfarer
 
