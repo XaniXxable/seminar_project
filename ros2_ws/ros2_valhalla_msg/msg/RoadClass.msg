@@ -1,0 +1,10 @@
+uint8 MOTORWAY=0
+uint8 TRUNK=1
+uint8 PRIMARY=2
+uint8 SECONDARY=3
+uint8 TERTIARY=4
+uint8 UNCLASSIFIED=5
+uint8 RESIDENTIAL=6
+uint8 SERVICE_OTHER=7
+
+uint8 road_class

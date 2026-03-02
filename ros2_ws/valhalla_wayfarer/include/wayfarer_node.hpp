@@ -69,9 +69,7 @@ namespace valhalla_wayfarer
     void set_node_parameters();
 
     std::string construct_request_trace_data(const std::shared_ptr<const ComputeTraceAttributes::Goal>& goal);
-    std::string costing_option_to_string(uint8_t costing_option);
-    std::string shape_match_option_to_string(uint8_t shape_match_option);
-
+    void parse_response(const std::string &response, const std::shared_ptr<ComputeTraceAttributes::Result> &result);
   };
 } // namespace valhalla_wayfarer
 

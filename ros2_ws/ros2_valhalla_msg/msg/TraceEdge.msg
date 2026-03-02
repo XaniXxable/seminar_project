@@ -8,8 +8,8 @@ string pronunciation            # if present
 string language                 # BCP47 if known (e.g., "de", "en-US")
 
 # classification
-string road_class               # string avoids enum lock-in
-string surface                  # e.g., asphalt/gravel if known
+ros2_valhalla_msg/RoadClass road_class               # string avoids enum lock-in
+ros2_valhalla_msg/Surface surface                  # e.g., asphalt/gravel if known
 bool is_oneway
 bool is_tunnel
 bool is_bridge

@@ -27,5 +27,9 @@ ros2 action send_goal /valhalla/compute_trace_attributes ros2_valhalla_msg/actio
       source_topic: 'topic_name',
       source_seq: 1
     }
-  ]
+  ],
+  edge_filters: {
+    attributes: 39,
+    action: {include: true}
+  }
 }"

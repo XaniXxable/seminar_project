@@ -21,7 +21,14 @@ set(msg_files
   "msg/Wgs84Point.msg"
   "msg/Wgs84PointStamped.msg"
   "msg/CostingOptions.msg"
+  "msg/Surface.msg"
+  "msg/RoadClass.msg"
+  "msg/Travers.msg"
+  "msg/Use.msg"
+  "msg/Attributes.msg"
+  "msg/Filter.msg"
   "msg/ShapeMatchOptions.msg"
+  "msg/Action.msg"
 )
 
 set(action_files

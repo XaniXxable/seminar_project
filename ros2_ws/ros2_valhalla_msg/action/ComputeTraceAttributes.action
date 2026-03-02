@@ -4,6 +4,7 @@ string request_id
 ros2_valhalla_msg/TraceInputPoint[] shape
 ros2_valhalla_msg/CostingOptions costing
 ros2_valhalla_msg/ShapeMatchOptions shape_match
+ros2_valhalla_msg/Filter edge_filters
 uint64 search_radius
 
 ---
@@ -12,6 +13,13 @@ string request_id
 bool ok
 string status_message
 string error_code   # empty if ok
+
+# Valhalla-specific result fields
+float64 confidence_score
+string country
+string state
+ros2_valhalla_msg/TraceMatchedPoint[] matched_points
+ros2_valhalla_msg/TraceEdge[] edges
 
 ---
 # Feedback
