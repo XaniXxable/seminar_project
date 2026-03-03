@@ -1,27 +1,16 @@
-uint32 edge_index
-
-# identifiers / names
-string way_id
-string road_name
-string ref
-string pronunciation            # if present
-string language                 # BCP47 if known (e.g., "de", "en-US")
-
-# classification
-ros2_valhalla_msg/RoadClass road_class               # string avoids enum lock-in
-ros2_valhalla_msg/Surface surface                  # e.g., asphalt/gravel if known
-
-# geometry/kinematics
+uint64 way_id
+uint64 valhalla_id
 float64 length_m
-float64 speed_mps
-float64 speed_limit_mps
-float64 density
+float64 distance_from_start_node # length * source_percent_along
 
-# lane / access
-uint32 lane_count
-string[] access_modes           # e.g., ["auto","bicycle"]
-string[] restrictions           # textual tags
+ros2_valhalla_msg/RoadClass road_class
+ros2_valhalla_msg/Travers travers
+ros2_valhalla_msg/Surface surface
+ros2_valhalla_msg/Use use
 
-# optional node linkage
-uint32 begin_node_index
-uint32 end_node_index
+bool drive_on_right
+float64 speed_m
+bool roundabout
+bool bridge
+bool tunnel
+bool forward # Helps resolve ambiguity in direction.

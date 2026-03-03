@@ -141,12 +141,24 @@ namespace valhalla_wayfarer
 
     auto request = this->construct_request_trace_data(goal);
     std::string url = this->valhalla_base_url_ + this->valhalla_trace_attributes_path_;
-
+    std::string response = "";
     try
     {
-      std::string response = this->http_client_.post(url, request);
-      RCLCPP_DEBUG(this->get_logger(), "Valhalla Response JSON: \n%s", response.c_str());
-
+      response = this->http_client_.post(url, request);
+    }
+    catch (const std::exception &e)
+    {
+      RCLCPP_ERROR(this->get_logger(), "HTTP request failed: %s", e.what());
+      auto result = std::make_shared<ComputeTraceAttributes::Result>();
+      result->request_id = request_id;
+      result->ok = false;
+      result->status_message = "Trace attributes computation failed";
+      result->error_code = "HTTP_REQUEST_FAILED";
+      goal_handle->abort(result);
+    }
+    RCLCPP_DEBUG(this->get_logger(), "Valhalla Response JSON: \n%s", response.c_str());
+    try
+    {
       auto result = std::make_shared<ComputeTraceAttributes::Result>();
       result->request_id = request_id;
       result->ok = true;
@@ -157,14 +169,36 @@ namespace valhalla_wayfarer
       goal_handle->succeed(result);
       RCLCPP_INFO(this->get_logger(), "Trace goal succeeded for request_id: %s", request_id.c_str());
     }
+    catch (const json::parse_error &e)
+    {
+      auto result = std::make_shared<ComputeTraceAttributes::Result>();
+      auto error_msg = "JSON error: " + std::string(e.what());
+      RCLCPP_ERROR(this->get_logger(), "%s", error_msg.c_str());
+      result->request_id = request_id;
+      result->ok = false;
+      result->status_message = error_msg;
+      result->error_code = "JSON parser error";
+      goal_handle->abort(result);
+    }
+    catch (const std::invalid_argument &e)
+    {
+      auto result = std::make_shared<ComputeTraceAttributes::Result>();
+      auto error_msg = "Failed to process edge: " + std::string(e.what());
+      RCLCPP_ERROR(this->get_logger(), "%s", error_msg.c_str());
+      result->request_id = request_id;
+      result->ok = false;
+      result->status_message = error_msg;
+      result->error_code = "Invalid Argument";
+      goal_handle->abort(result);
+    }
     catch (const std::exception &e)
     {
-      RCLCPP_ERROR(this->get_logger(), "HTTP request failed: %s", e.what());
+      RCLCPP_ERROR(this->get_logger(), "Unknown error occured: %s", e.what());
       auto result = std::make_shared<ComputeTraceAttributes::Result>();
       result->request_id = request_id;
       result->ok = false;
-      result->status_message = "Trace attributes computation failed";
-      result->error_code = "HTTP_REQUEST_FAILED";
+      result->status_message = "Unknown error: " + std::string(e.what());
+      result->error_code = "Unknown";
       goal_handle->abort(result);
     }
   }
@@ -199,53 +233,59 @@ namespace valhalla_wayfarer
 
   void WayfarerNode::parse_response(const std::string &response, const std::shared_ptr<ComputeTraceAttributes::Result> &result, const uint64_t attr_bitmask)
   {
-    try
+    uint64_t way_id = -1;
+    uint64_t valhalla_id = -1;
+    uint64_t length = -1;
+    uint64_t source_perc_along = -1;
+    std::string road_class = "unknown";
+    std::string traversability = "unknown";
+    bool drive_on_right = false;
+    std::string surface = "unknown";
+    uint64_t speed = -1;
+    bool roundabout = false;
+    bool tunnel = false;
+    bool bridge = false;
+    bool forward = false;
+    std::string use = "unknown";
+
+    json resp_josn = json::parse(response);
+    RCLCPP_DEBUG(this->get_logger(), "Raw Response: \n%s", response.c_str());
+
+    for (auto &edge : resp_josn.at("edges"))
     {
-      json resp_josn = json::parse(response);
-
-      result->confidence_score = resp_josn["confidence_score"].get<double>();
-      result->country = resp_josn["admins"][0]["country_text"].get<std::string>();
-      result->state = resp_josn["admins"][0]["state_text"].get<std::string>();
-
-      for (const auto &point : resp_josn["matched_points"])
-      {
-        ros2_valhalla_msg::msg::TraceMatchedPoint matched_point;
-        matched_point.index = point.at("edge_index").get<uint32_t>();
-        matched_point.matched.point.lat = point.at("lat").get<double>();
-        matched_point.matched.point.lon = point.at("lon").get<double>();
-        matched_point.distance_from_input_m = point["distance_from_trace_point"].get<double>();
-
-        // TODO add calculations
-        matched_point.is_valid = true;
-        matched_point.confidence = 1.0;
-
-        result->matched_points.push_back(matched_point);
-      }
-
-      if (!resp_josn.at("edges").empty())
-      {
-        RCLCPP_INFO(this->get_logger(), "Edges:");
-      }
-
-      auto attributes = bitmask_to_attribute_list(attr_bitmask);
-      auto trimmed_attributes = this->trim_edge_prefix(attributes);
-      // for (const auto &edge : resp_josn["edges"])
-      // {
-      //   ros2_valhalla_msg::msg::TraceEdge edge_info;
-        // edge_info.edge_index = edge.at("id").get<uint32_t>();
-        // edge_info.way_id = std::to_string(edge.at("way_id").get<int64_t>());
-        // edge_info.road_name = edge.at("names").at(0).get<std::string>();
-        // edge_info.road_class = valhalla_wayfarer::string_to_road_class(edge["road_class"].get<std::string>());
-        // edge_info.length_m = edge.at("length").get<double>();
-        // edge_info.speed_mps = edge.at("speed").get<double>();
-
-        // result->edges.push_back(edge_info);
-      // }
+      way_id = edge.value("way_id", -1);
+      valhalla_id = edge.value("id", -1);
+      length = edge.value("length", -1);
+      source_perc_along = edge.value("source_percent_along", -1);
+      road_class = edge.value("road_class", "unknown");
+      traversability = edge.value("traversability", "unknown");
+      drive_on_right = edge.value("drive_on_right", false);
+      surface = edge.value("surface", "unknown");
+      speed = edge.value("speed", -1);
+      roundabout = edge.value("roundabout", false);
+      bridge = edge.value("bridge", false);
+      tunnel = edge.value("tunnel", false);
+      forward = edge.value("forward", false);
+      use = edge.value("use", "unknown");
     }
-    catch (const std::exception &e)
-    {
-      RCLCPP_ERROR(rclcpp::get_logger("valhalla_wayfarer"), "Failed to parse response: %s", e.what());
-    }
+
+    ros2_valhalla_msg::msg::TraceEdge edge;
+    edge.way_id = way_id;
+    edge.valhalla_id = valhalla_id;
+    edge.length_m = length;
+    edge.distance_from_start_node = length * source_perc_along;
+    edge.road_class = valhalla_wayfarer::string_to_road_class(road_class);
+    edge.travers = valhalla_wayfarer::string_to_travers(traversability);
+    edge.surface = valhalla_wayfarer::string_to_surface(surface);
+    edge.use = valhalla_wayfarer::string_to_use(use);
+    edge.drive_on_right = drive_on_right;
+    edge.speed_m = speed;
+    edge.roundabout = roundabout;
+    edge.bridge = bridge;
+    edge.tunnel = tunnel;
+    edge.forward = forward;
+
+    result->edges.emplace_back(edge);
   }
 
   std::vector<std::string> WayfarerNode::trim_edge_prefix(const std::vector<std::string> &attributes)

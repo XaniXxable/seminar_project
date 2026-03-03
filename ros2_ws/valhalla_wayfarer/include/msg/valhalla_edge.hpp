@@ -71,6 +71,30 @@ namespace valhalla_wayfarer
         }
     }
 
+    ros2_valhalla_msg::msg::Travers string_to_travers(std::string traversability)
+    {
+        ros2_valhalla_msg::msg::Travers travers;
+
+        if (traversability == "forward")
+        {
+            travers.traversability = ros2_valhalla_msg::msg::Travers::FORWARD;
+        }
+        else if (traversability == "backward")
+        {
+            travers.traversability = ros2_valhalla_msg::msg::Travers::BACKWARD;
+        }
+        else if (traversability == "both")
+        {
+            travers.traversability = ros2_valhalla_msg::msg::Travers::BOTH;
+        }
+        else
+        {
+            throw std::invalid_argument("Unknown traversability");
+        }
+
+        return travers;
+    }
+
     std::string use_to_string(uint8_t use)
     {
         switch (use)
@@ -90,6 +114,38 @@ namespace valhalla_wayfarer
         }
     }
 
+    ros2_valhalla_msg::msg::Use string_to_use(std::string use_str)
+    {
+        ros2_valhalla_msg::msg::Use use;
+
+        if (use_str == "road")
+        {
+            use.use = ros2_valhalla_msg::msg::Use::ROAD;
+        }
+        else if (use_str == "ramp")
+        {
+            use.use = ros2_valhalla_msg::msg::Use::RAMP;
+        }
+        else if (use_str == "cycleway")
+        {
+            use.use = ros2_valhalla_msg::msg::Use::CYCLEWAY;
+        }
+        else if (use_str == "footway")
+        {
+            use.use = ros2_valhalla_msg::msg::Use::FOOTWAY;
+        }
+        else if (use_str == "steps")
+        {
+            use.use = ros2_valhalla_msg::msg::Use::STEPS;
+        }
+        else
+        {
+            throw std::invalid_argument("Unknown use");
+        }
+
+        return use;
+    }
+
     std::string surface_to_string(uint8_t surface)
     {
         switch (surface)
@@ -105,6 +161,34 @@ namespace valhalla_wayfarer
         default:
             return "unknown";
         }
+    }
+
+    ros2_valhalla_msg::msg::Surface string_to_surface(std::string surface_str)
+    {
+        ros2_valhalla_msg::msg::Surface surface;
+
+        if (surface_str == "paved_smooth")
+        {
+            surface.surface = ros2_valhalla_msg::msg::Surface::PAVED_SMOOTH;
+        }
+        else if (surface_str == "paved")
+        {
+            surface.surface = ros2_valhalla_msg::msg::Surface::PAVED;
+        }
+        else if (surface_str == "gravel")
+        {
+            surface.surface = ros2_valhalla_msg::msg::Surface::GRAVEL;
+        }
+        else if (surface_str == "dirt")
+        {
+            surface.surface = ros2_valhalla_msg::msg::Surface::DIRT;
+        }
+        else
+        {
+            throw std::invalid_argument("Unknown surface type");
+        }
+
+        return surface;
     }
 
     std::vector<std::string> bitmask_to_attribute_list(uint64_t bitmask)

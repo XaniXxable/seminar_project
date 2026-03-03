@@ -3,9 +3,9 @@
 ros2 action send_goal /valhalla/compute_trace_attributes ros2_valhalla_msg/action/ComputeTraceAttributes "
 {
   request_id: 'test_request',
-  costing: {costing_option: 0},
+  costing: {costing_option: 3},
   shape_match: {shape_match_option: 2},
-  search_radius: 2,
+  search_radius: 6,
   shape: [
     {
       fix: {
@@ -29,7 +29,7 @@ ros2 action send_goal /valhalla/compute_trace_attributes ros2_valhalla_msg/actio
     }
   ],
   edge_filters: {
-    attributes: 0,
+    attributes: 1786145685494,
     action: {include: true}
   }
 }"
