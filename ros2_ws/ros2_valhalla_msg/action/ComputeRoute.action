@@ -4,12 +4,31 @@ string request_id
 ros2_valhalla_msg/Wgs84PointStamped start
 ros2_valhalla_msg/Wgs84PointStamped goal
 
+# Routing profile and options
+ros2_valhalla_msg/CostingOptions costing
+
+# Optional parameters
+float32 search_radius  # search radius in meters for start/end points
+bool avoid_highways   # whether to avoid highways
+bool avoid_tolls      # whether to avoid tolls
+bool avoid_ferries    # whether to avoid ferries
+
 ---
 # Result
 string request_id
 bool ok
 string status_message
 string error_code   # empty if ok
+
+# Route information
+float64 total_length_m  # total route length in meters
+float64 total_time_s    # total route time in seconds
+
+# Route shape
+ros2_valhalla_msg/PolylineWgs84Stamped shape
+
+# Raw response for debugging
+string raw_json
 
 ---
 # Feedback

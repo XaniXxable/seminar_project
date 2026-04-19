@@ -284,6 +284,12 @@ namespace valhalla_wayfarer
             attributes.push_back("edge.begin_osm_node_id");
         if (bitmask & ros2_valhalla_msg::msg::Attributes::EDGE_END_OSM_NODE_ID)
             attributes.push_back("edge.end_osm_node_id");
+
+        attributes.push_back("matched.point");
+        attributes.push_back("node.intersecting_edge.begin_heading");
+        attributes.push_back("node.intersecting_edge.from_edge_name_consistency");
+        attributes.push_back("node.intersecting_edge.to_edge_name_consistency");
+
         return attributes;
     }
 

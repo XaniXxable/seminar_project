@@ -1,5 +1,6 @@
 #include "wayfarer_node.hpp"
 #include "msg/valhalla_edge.hpp"
+#include "polyline_decode.hpp"
 
 #include <nlohmann/json.hpp>
 #include "ros2_valhalla_msg/msg/trace_matched_point.hpp"
@@ -113,20 +114,66 @@ namespace valhalla_wayfarer
 
   void WayfarerNode::exec_route(const std::shared_ptr<GoalHandleRoute> goal_handle)
   {
-
     auto goal = goal_handle->get_goal();
-    auto start = goal->start;
+    std::string request_id = goal->request_id;
+    
+    RCLCPP_INFO(this->get_logger(), "Executing route for request_id: %s", request_id.c_str());
 
     std::string url = this->valhalla_base_url_ + this->valhalla_route_path_;
     std::string request_data = "";
+    std::string response = "";
 
     try
     {
-      std::string response = this->http_client_.post(url, request_data);
+      // Construct the request
+      request_data = this->construct_request_route_data(goal);
+      
+      // Send the request to Valhalla
+      response = this->http_client_.post(url, request_data);
+      
+      RCLCPP_DEBUG(this->get_logger(), "Valhalla Route Response: \n%s", response.c_str());
+      
+      // Parse the response
+      auto result = std::make_shared<ComputeRoute::Result>();
+      result->request_id = request_id;
+      
+      this->parse_route_response(response, result);
+      
+      if (result->ok)
+      {
+        // Publish the route result
+        auto route_msg = std::make_shared<ros2_valhalla_msg::msg::RouteResult>();
+        route_msg->request_id = request_id;
+        route_msg->ok = true;
+        route_msg->status_message = "Route computed successfully";
+        route_msg->total_length_m = result->total_length_m;
+        route_msg->total_time_s = result->total_time_s;
+        route_msg->shape = result->shape;
+        route_msg->raw_json = result->raw_json;
+        
+        this->route_pub_->publish(*route_msg);
+        
+        // Set the action result
+        goal_handle->succeed(result);
+        RCLCPP_INFO(this->get_logger(), "Route goal succeeded for request_id: %s", request_id.c_str());
+      }
+      else
+      {
+        // Route computation failed
+        result->error_code = "ROUTE_COMPUTATION_FAILED";
+        goal_handle->abort(result);
+        RCLCPP_ERROR(this->get_logger(), "Route computation failed for request_id: %s", request_id.c_str());
+      }
     }
     catch (const std::exception &e)
     {
-      RCLCPP_ERROR(this->get_logger(), "HTTP request failed: %s", e.what());
+      RCLCPP_ERROR(this->get_logger(), "Route execution failed: %s", e.what());
+      auto result = std::make_shared<ComputeRoute::Result>();
+      result->request_id = request_id;
+      result->ok = false;
+      result->status_message = "Route execution failed: " + std::string(e.what());
+      result->error_code = "EXECUTION_FAILED";
+      goal_handle->abort(result);
     }
   }
 
@@ -231,6 +278,61 @@ namespace valhalla_wayfarer
     return request_str;
   }
 
+  std::string WayfarerNode::construct_request_route_data(const std::shared_ptr<const ComputeRoute::Goal> &goal)
+  {
+    json request;
+    auto start = goal->start;
+    auto goal_point = goal->goal;
+
+    // Create locations array with start and end points
+    // Valhalla expects [lon, lat] format
+    json locations = json::array();
+    locations.push_back({
+      {"lon", start.point.lon},
+      {"lat", start.point.lat}
+    });
+    locations.push_back({
+      {"lon", goal_point.point.lon},
+      {"lat", goal_point.point.lat}
+    });
+
+    request["locations"] = locations;
+    
+    // Use costing options from the goal
+    auto costing_option = goal->costing.costing_option;
+    request["costing"] = valhalla_wayfarer::costing_option_to_string(static_cast<ros2_valhalla_msg::msg::CostingOptions::_costing_option_type>(costing_option));
+    
+    // Add optional parameters
+    json costing_options = json::object();
+    
+    // Add avoid parameters based on goal settings
+    json avoid = json::object();
+    if (goal->avoid_highways) avoid["highways"] = true;
+    if (goal->avoid_tolls) avoid["tolls"] = true;
+    if (goal->avoid_ferries) avoid["ferries"] = true;
+    
+    if (!avoid.empty())
+    {
+      costing_options["avoid"] = avoid;
+    }
+    
+    // Add search radius if specified
+    if (goal->search_radius > 0)
+    {
+      costing_options["search_radius"] = goal->search_radius;
+    }
+    
+    if (!costing_options.empty())
+    {
+      request["costing_options"] = costing_options;
+    }
+
+    std::string request_str = request.dump(4);
+    RCLCPP_DEBUG(this->get_logger(), "Valhalla Route Request JSON: \n%s", request_str.c_str());
+
+    return request_str;
+  }
+
   void WayfarerNode::parse_response(const std::string &response, const std::shared_ptr<ComputeTraceAttributes::Result> &result, const uint64_t attr_bitmask)
   {
     uint64_t way_id = -1;
@@ -286,6 +388,71 @@ namespace valhalla_wayfarer
     edge.forward = forward;
 
     result->edges.emplace_back(edge);
+  }
+
+  void WayfarerNode::parse_route_response(const std::string &response, const std::shared_ptr<ComputeRoute::Result> &result)
+  {
+    try
+    {
+      json resp_json = json::parse(response);
+      RCLCPP_DEBUG(this->get_logger(), "Route Response: \n%s", response.c_str());
+
+      double total_length_m = 0.0;
+      double total_time_s = 0.0;
+
+      if (resp_json.contains("trip") && resp_json["trip"].contains("summary"))
+      {
+        auto summary = resp_json["trip"]["summary"];
+        total_length_m = summary.value("length", 0.0);
+        total_time_s = summary.value("time", 0.0);
+      }
+
+      std::string encoded_polyline;
+      if (resp_json.contains("trip") && resp_json["trip"].contains("legs") &&
+          !resp_json["trip"]["legs"].empty() &&
+          resp_json["trip"]["legs"][0].contains("shape"))
+      {
+        encoded_polyline = resp_json["trip"]["legs"][0]["shape"].get<std::string>();
+      }
+
+      ros2_valhalla_msg::msg::PolylineWgs84Stamped shape_msg;
+      shape_msg.precision = this->polyline_precision_;
+
+      if (!encoded_polyline.empty())
+      {
+        auto decoded_points = valhalla_wayfarer::decode_polyline(encoded_polyline, this->polyline_precision_);
+        
+        for (const auto &point : decoded_points)
+        {
+          ros2_valhalla_msg::msg::Wgs84PointStamped point_msg;
+          point_msg.point.lat = point.lat;
+          point_msg.point.lon = point.lon;
+          point_msg.point.alt = 0.0;
+          shape_msg.points.push_back(point_msg);
+        }
+      }
+
+      result->total_length_m = total_length_m;
+      result->total_time_s = total_time_s;
+      result->shape = shape_msg;
+      result->raw_json = response;
+      result->ok = true;
+      result->status_message = "Route computed successfully";
+    }
+    catch (const json::parse_error &e)
+    {
+      RCLCPP_ERROR(this->get_logger(), "JSON parse error in route response: %s", e.what());
+      result->ok = false;
+      result->status_message = "JSON parse error: " + std::string(e.what());
+      result->error_code = "JSON_PARSE_ERROR";
+    }
+    catch (const std::exception &e)
+    {
+      RCLCPP_ERROR(this->get_logger(), "Error parsing route response: %s", e.what());
+      result->ok = false;
+      result->status_message = "Error parsing response: " + std::string(e.what());
+      result->error_code = "PARSE_ERROR";
+    }
   }
 
   std::vector<std::string> WayfarerNode::trim_edge_prefix(const std::vector<std::string> &attributes)
