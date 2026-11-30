@@ -1,10 +1,13 @@
 \subsection{Results for noise level $\alpha = 16\,\mathrm{m}$}
 \label{subsec:alpha16}
 
-Figure~\ref{fig:ape_alpha16} shows the extreme-noise case $\alpha = 16\,\mathrm{m}$. At this level, the observation is often consistent with multiple candidate edges
-over a wide neighborhood, and the snapped output may alternate between plausible road segments depending on local map density. Consequently, map matching may yield large
-improvements when it correctly recovers the intended road, but can also generate large errors when it locks onto an incorrect segment. For downstream state estimation, this regime
-strongly favors conservative use of snapped measurements, typically via confidence-based gating and additional temporal constraints (e.g., continuity of the matched edge over time).
+Figure~\ref{fig:ape_alpha16} illustrates the extreme-noise scenario with $\alpha$=16m. In this regime, the noisy GPS fixes exhibit substantial deviations
+from the ground-truth trajectory, often aligning with multiple candidate road segments across a broad neighborhood. While map matching can significantly reduce APE
+when the correct road segment is identified, the high noise level increases the likelihood of erroneous snaps to incorrect edges.\\
+The box plot compares the APE of raw GPS fixes (green) against map-matched (snapped) positions (blue) across five uncertainty bins (Q1 to Q5). The orange line indicates the median APE for each bin.
+In lower uncertainty bins (Q1–Q3), the snapped positions tend to show modest improvements, but as uncertainty increases (Q4–Q5), the variability in APE grows, reflecting the trade-off between constraint
+enforcement and error amplification. This behavior underscores the necessity of integrating match confidence metrics and temporal constraints (e.g., continuity of matched edges) for robust downstream
+state estimation in high-noise conditions.
 
 \begin{figure}[!htbp]
   \centering
@@ -14,6 +17,7 @@ strongly favors conservative use of snapped measurements, typically via confiden
     \caption{$\alpha = 16\,\mathrm{m}$}
     \label{fig:ape_alpha16_sub}
   \end{subfigure}
-  \caption{Absolute position error against ground-truth coordinates for $\alpha = 16\,\mathrm{m}$, comparing noisy GPS fixes to Valhalla map-matched (snapped) positions.}
+  \caption{Box plot of absolute position error (APE) against predicted uncertainty for $\alpha$=16m, comparing noisy GPS fixes (green) to Valhalla map-matched (snapped) positions
+            (blue). The uncertainty bins (Q1 to Q5) are ordered from low to high.}
   \label{fig:ape_alpha16}
 \end{figure}

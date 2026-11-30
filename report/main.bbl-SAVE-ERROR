@@ -372,6 +372,55 @@
       \verb https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/File37/File37.pdf
       \endverb
     \endentry
+    \entry{WANG2025115541}{article}{}{}
+      \name{author}{3}{}{%
+        {{hash=47020195415190ed10657a579ce019be}{%
+           family={Wang},
+           familyi={W\bibinitperiod},
+           given={Jingxian},
+           giveni={J\bibinitperiod}}}%
+        {{hash=5bf12a6430af7e24a6e87a8bceee4d75}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Wu},
+           giveni={W\bibinitperiod}}}%
+        {{hash=62ccef7edb4ef923306e6a07e814cb92}{%
+           family={Weng},
+           familyi={W\bibinitperiod},
+           given={Duojie},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{5174f0da0e683eb0b0f98c8bd17f89c9}
+      \strng{fullhash}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \strng{fullhashraw}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \strng{bibnamehash}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \strng{authorbibnamehash}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \strng{authornamehash}{5174f0da0e683eb0b0f98c8bd17f89c9}
+      \strng{authorfullhash}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \strng{authorfullhashraw}{1cf9ade00811af3de5d7cb92f06ccadf}
+      \field{extraname}{1}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{issn}{0263-2241}
+      \field{journaltitle}{Measurement}
+      \field{title}{GNSS/IMU/map-matching feedback integration with adaptive GNSS accuracy estimation by using low-quality sensors for vehicle localization in urban canyon}
+      \field{volume}{240}
+      \field{year}{2025}
+      \field{pages}{115541}
+      \range{pages}{1}
+      \verb{doi}
+      \verb https://doi.org/10.1016/j.measurement.2024.115541
+      \endverb
+      \verb{urlraw}
+      \verb https://www.sciencedirect.com/science/article/pii/S026322412401426X
+      \endverb
+      \verb{url}
+      \verb https://www.sciencedirect.com/science/article/pii/S026322412401426X
+      \endverb
+      \keyw{GNSS,IMU,Vehicle navigation,Localization,Map-Matching}
+    \endentry
     \entry{zhang_etal_2017_robust_feedback}{article}{}{}
       \name{author}{6}{}{%
         {{hash=accfaf086a407bfb746d7875478d9130}{%
@@ -413,8 +462,8 @@
       \strng{authornamehash}{f84f8a717f92d391f50ada63543df446}
       \strng{authorfullhash}{60c28664c016d08929aa9a52e7aeb5c4}
       \strng{authorfullhashraw}{60c28664c016d08929aa9a52e7aeb5c4}
-      \field{sortinit}{8}
-      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{IET Intelligent Transport Systems}
@@ -464,8 +513,9 @@
       \strng{authornamehash}{5174f0da0e683eb0b0f98c8bd17f89c9}
       \strng{authorfullhash}{1cf9ade00811af3de5d7cb92f06ccadf}
       \strng{authorfullhashraw}{1cf9ade00811af3de5d7cb92f06ccadf}
-      \field{sortinit}{9}
-      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{extraname}{2}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
       \field{labelnamesource}{author}
       \field{labeltitlesource}{title}
       \field{journaltitle}{Measurement}
@@ -665,6 +715,106 @@
       \endverb
       \verb{url}
       \verb https://link.springer.com/article/10.1007/s42979-022-01340-5
+      \endverb
+    \endentry
+    \entry{valhalla_wiki}{online}{}{}
+      \list{organization}{1}{%
+        {GitHub}%
+      }
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labeltitlesource}{title}
+      \field{title}{valhalla Wiki}
+      \field{urlday}{24}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://valhalla.github.io/valhalla/meili/algorithms/
+      \endverb
+      \verb{url}
+      \verb https://valhalla.github.io/valhalla/meili/algorithms/
+      \endverb
+    \endentry
+    \entry{ros2_docs}{online}{}{}
+      \list{organization}{1}{%
+        {Open Robotics}%
+      }
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labeltitlesource}{title}
+      \field{title}{ROS Developer Documentation}
+      \field{urlday}{24}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://docs.ros.org/
+      \endverb
+      \verb{url}
+      \verb https://docs.ros.org/
+      \endverb
+    \endentry
+    \entry{valhalla_github_repo}{online}{}{}
+      \list{organization}{1}{%
+        {GitHub}%
+      }
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labeltitlesource}{title}
+      \field{title}{valhalla/valhalla: Open Source Routing Engine for OpenStreetMap}
+      \field{urlday}{24}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://github.com/valhalla/valhalla
+      \endverb
+      \verb{url}
+      \verb https://github.com/valhalla/valhalla
+      \endverb
+    \endentry
+    \entry{valhalla_trace_attributes_api}{online}{}{}
+      \list{organization}{1}{%
+        {Valhalla Project}%
+      }
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labeltitlesource}{title}
+      \field{title}{Map Matching service API reference (trace\_attributes)}
+      \field{urlday}{24}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://valhalla.github.io/valhalla/api/map-matching/api-reference/
+      \endverb
+      \verb{url}
+      \verb https://valhalla.github.io/valhalla/api/map-matching/api-reference/
+      \endverb
+    \endentry
+    \entry{valhalla_locate_api}{online}{}{}
+      \list{organization}{1}{%
+        {Valhalla Project}%
+      }
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labeltitlesource}{title}
+      \field{title}{Locate service API reference}
+      \field{urlday}{24}
+      \field{urlmonth}{2}
+      \field{urlyear}{2026}
+      \field{year}{2026}
+      \field{urldateera}{ce}
+      \verb{urlraw}
+      \verb https://valhalla.github.io/valhalla/api/locate/api-reference/
+      \endverb
+      \verb{url}
+      \verb https://valhalla.github.io/valhalla/api/locate/api-reference/
       \endverb
     \endentry
   \enddatalist

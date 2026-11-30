@@ -1,10 +1,13 @@
 \subsection{Results for noise level $\alpha = 8\,\mathrm{m}$}
 \label{subsec:alpha8}
 
-Figure~\ref{fig:ape_alpha8} presents the higher-noise case $\alpha = 8\,\mathrm{m}$. Here, the noisy fixes can deviate substantially from the correct
-roadway, increasing the probability that the nearest-edge snap selects an adjacent or topologically incorrect segment. When the correct edge is selected, snapping can
-still reduce APE by enforcing map constraints; however, the distribution of errors may become heavier-tailed due to more frequent mismatches. Interpreting the snapped output
-jointly with match confidence/certainty becomes increasingly important at this noise level.
+Figure~\ref{fig:ape_alpha8} illustrates the higher-noise scenario with $\alpha$=8m. In this regime, the noisy GPS fixes exhibit significant deviations from the
+ground-truth trajectory, increasing the likelihood of map-matching errors where the snapped position selects an adjacent or topologically incorrect road segment. While map-matching can still
+reduce APE when the correct edge is identified, the error distribution becomes more heavy-tailed due to frequent mismatches. This behavior underscores the importance of
+incorporating match confidence or certainty metrics when interpreting snapped positions, particularly at elevated noise levels.
+The box plot compares the APE of raw GPS fixes (green) against map-matched (snapped) positions (blue) across five uncertainty bins (Q1 to Q5), ordered from low to high uncertainty. The results highlight the
+trade-off between constraint enforcement and error amplification in ambiguous topologies, reinforcing the need for confidence-aware downstream processing.
+
 
 \begin{figure}[!htbp]
   \centering

@@ -1,14 +1,21 @@
-
 \section{Experiments}
 \label{sec:experiments}
 
-This section evaluates the impact of map matching on absolute position error (APE) with respect to ground-truth coordinates under controlled GNSS noise.
-We describe the experimental pipeline and metrics, and then report representative results for a selected noise level.
+This section evaluates the impact of map matching alone on absolute position error (APE) with respect to ground-truth coordinates under controlled GNSS noise.
+We describe the experimental pipeline and metrics and then report representative results for a selected noise levels.
 
 \subsection{Experimental setup and processing pipeline}
 \label{subsec:exp_setup}
 
-We start from a time-synchronized ground-truth trajectory given by latitude and longitude at each timestamp, denoted $(\varphi_{\text{true}}(t), \lambda_{\text{true}}(t))$.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{overview_experiment.jpg}
+    \caption{Flow diagram of the experimental pipeline. The pipeline starts with Valhalla providing a route, which is used to simulate GPS data. The simulated GPS data is then used for map matching.}
+    \label{fig:experimental_pipeline}
+\end{figure}
+
+The experimental pipeline is illustrated in Figure \ref{fig:experimental_pipeline}. We start from a time-synchronized ground-truth trajectory given by latitude and longitude at each timestamp, denoted
+$(\varphi_{\text{true}}(t), \lambda_{\text{true}}(t))$.
 For each timestamp $t$, we generate a noisy GNSS fix $(\varphi(t), \lambda(t))$ by injecting zero-mean Gaussian noise such that the resulting horizontal uncertainty corresponds
 to a prescribed standard deviation $\alpha$ in meters. Each noisy fix is then passed to the Valhalla map matching service, which returns a snapped location $(\varphi_{\text{snap}}(t),
 \lambda_{\text{snap}}(t))$ along with match metadata (e.g., confidence/certainty depending on the configured endpoint output).
@@ -17,8 +24,27 @@ For each timestamp, we compute absolute position error against the ground truth 
 APE is evaluated as a geodesic distance on WGS84 (implemented as a haversine distance in the analysis code) and reported in meters:
 \[
 \mathrm{APE}_{\text{gps}}(t) = d\big((\varphi(t),\lambda(t)),(\varphi_{\text{true}}(t),\lambda_{\text{true}}(t))\big), \quad
-\mathrm{APE}_{\text{snap}}(t) = d\big((\varphi_{\text{snap}}(t),\lambda_{\text{snap}}(t)),(\varphi_{\text{true}}(t),\lambda_{\text{true}}(t))\big).
 \]
+\[
+\mathrm{APE}_{\text{snap}}(t) = d\big((\varphi_{\text{snap}}(t),\lambda_{\text{snap}}(t)),(\varphi_{\text{true}}(t),\lambda_{\text{true}}(t))\big)
+\]
+\newpage
+\subsection{Uncertainty Bins}
+The uncertainty bins (Q1 to Q5) are defined based on quantiles of the uncertainty metric $\sqrt{\det(R_{xy})}$, where $R_{xy}$ is the $2 \times 2$ horizontal block of the GPS position covariance matrix
+extracted from the NavSatFix message. The covariance matrix $C$ is reshaped and symmetrized as
+\[
+R_{xy} = 0.5 \cdot \left(C[0:2, 0:2] + C[0:2, 0:2]^T\right).
+\]
+The isotropic equivalent standard deviation is calculated as
+\[
+\sigma_{\text{equiv}} = \sqrt{\max(1e-9, 0.5 \cdot \text{tr}(R_{xy}))},
+\]
+where $\text{tr}(R_{xy})$ is the trace of $R_{xy}$. This value is clamped between 0.5 and 50.0 as
+\[
+\sigma_{\text{equiv}} = \text{clip}(\sigma_{\text{equiv}}, 0.5, 50.0).
+\]
+Clamping the uncertainty to the range [0.5, 50.0] meters ensures it remains within a physically plausible range, guaranteeing that the map-matching algorithm behaves predictably even with noisy or synthetic data.
+The bins categorize the data from low to high uncertainty, with Q1 representing the lowest uncertainty and Q5 the highest.
 
 \FloatBarrier
 \input{content/expirements/example_4/example_1.tex}
@@ -30,4 +56,6 @@ APE is evaluated as a geodesic distance on WGS84 (implemented as a haversine dis
 \input{content/expirements/example_4/example_8.tex}
 \FloatBarrier
 \input{content/expirements/example_4/example_16.tex}
+\FloatBarrier
+\input{content/expirements/summary.tex}
 \FloatBarrier

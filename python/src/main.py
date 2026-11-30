@@ -1,19 +1,20 @@
+import json
 import math
-import numpy as np
-from dataclasses import dataclass, asdict
+import os
+from dataclasses import asdict, dataclass
+from math import sqrt
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+import numpy as np
 import polyline
-import requests
 import rclpy
-from rclpy.node import Node
-from sensor_msgs.msg import NavSatFix
+import requests
 from geometry_msgs.msg import PoseWithCovarianceStamped
 from pyproj import CRS, Transformer
-from pathlib import Path
-import json
-import os
-from math import sqrt
+from rclpy.node import Node
+from sensor_msgs.msg import NavSatFix
+
 
 @dataclass
 class SnapFrame:
@@ -23,7 +24,7 @@ class SnapFrame:
     ty: float
     nx: float
     ny: float
-    
+
 
 @dataclass
 class SnapParameters:
@@ -50,7 +51,7 @@ class SnapParameters:
     ryy: float
     inflation: float
     ts_unix_ns: int
-    
+
     def to_dict(self) -> Dict[str, str]:
         return asdict(self)
 
@@ -64,14 +65,15 @@ class SnapParameters:
             f.flush()
             os.fsync(f.fileno())  # best-effort durability
 
+
 class ValhallaVisualizer(Node):
     _EPS = 1e-9
 
     def __init__(self):
         super().__init__("valhalla_map_snap_publisher")
         self._init_parameters()
-        
-         # --- Runtime state ---
+
+        # --- Runtime state ---
         self._save_loc: Optional[Path] = None
         self.origin_x_utm: Optional[float] = None
         self.origin_y_utm: Optional[float] = None
@@ -125,15 +127,15 @@ class ValhallaVisualizer(Node):
 
         # ---- ROS I/O ----
         self.create_subscription(NavSatFix, self.gps_topic, self.gps_callback, 10)
-        self.snap_pose_pub = self.create_publisher(PoseWithCovarianceStamped, self.out_topic, 10)
+        self.snap_pose_pub = self.create_publisher(
+            PoseWithCovarianceStamped, self.out_topic, 10
+        )
 
         # ---- Timer ----
         self.create_timer(self.timer_period_s, self.query_and_publish_edges)
 
-
         self.sigma_gps_std = self.sigma_gps_default  # updated per-fix
-        self.R_gps_xy = np.diag([self.sigma_gps_default**2, 
-                                self.sigma_gps_default**2])
+        self.R_gps_xy = np.diag([self.sigma_gps_default**2, self.sigma_gps_default**2])
 
     def _init_parameters(self) -> None:
         # ---- Declare parameters (grouped) ----
@@ -181,12 +183,16 @@ class ValhallaVisualizer(Node):
         self._update_gps_uncertainty_from_fix(msg)
         self._last_gps_stamp = msg.header.stamp
         self._last_navsat = msg
-        self.gps_history.append({"lat": float(msg.latitude), "lon": float(msg.longitude)})
+        self.gps_history.append(
+            {"lat": float(msg.latitude), "lon": float(msg.longitude)}
+        )
         if len(self.gps_history) > self.max_history:
             self.gps_history.pop(0)
         if self._save_loc is None:
             var = sqrt(msg.position_covariance[0])
-            self._save_loc = Path.cwd().joinpath(f"resources/output/std_{(int(var))}_m/snapping_tool.jsonl")
+            self._save_loc = Path.cwd().joinpath(
+                f"resources/output/std_{(int(var))}_m/snapping_tool.jsonl"
+            )
 
     def query_and_publish_edges(self):
         if len(self.gps_history) < 2:
@@ -219,20 +225,24 @@ class ValhallaVisualizer(Node):
             ],
             "costing": "auto",
         }
-        
+
         try:
-            trace = requests.post(self.trace_url, json=trace_payload, timeout=2.0).json()
-            locate = requests.post(self.locate_url, json=locate_payload, timeout=2.0).json()
+            trace = requests.post(
+                self.trace_url, json=trace_payload, timeout=2.0
+            ).json()
+            locate = requests.post(
+                self.locate_url, json=locate_payload, timeout=2.0
+            ).json()
         except Exception as e:
             self.get_logger().warn(f"Valhalla request failed: {e}")
             return
-        
+
         trace_edges = trace.get("edges", []) or []
         matched_points = trace.get("matched_points", []) or []
         if not trace_edges or not matched_points:
             self.get_logger().warn("No trace_edges or matched_points from Valhalla.")
             return
-        
+
         try:
             decoded_shape = polyline.decode(trace["shape"], precision=6)
         except Exception as e:
@@ -246,11 +256,15 @@ class ValhallaVisualizer(Node):
         try:
             edge_index = int(edge_index_raw)
         except Exception:
-            self.get_logger().warn(f"Bad edge_index in matched_point: {edge_index_raw!r}")
+            self.get_logger().warn(
+                f"Bad edge_index in matched_point: {edge_index_raw!r}"
+            )
             return
 
         if edge_index < 0 or edge_index >= len(trace_edges):
-            self.get_logger().warn(f"edge_index out of range: {edge_index} / {len(trace_edges)}")
+            self.get_logger().warn(
+                f"edge_index out of range: {edge_index} / {len(trace_edges)}"
+            )
             return
 
         edge = trace_edges[edge_index]
@@ -269,18 +283,30 @@ class ValhallaVisualizer(Node):
         cand_loc = locate[-1] if isinstance(locate, list) and locate else {}
         cand_edges = cand_loc.get("edges", []) if isinstance(cand_loc, dict) else []
 
-        sigma_gps = self._sigma_gps_from_navsat(self._last_navsat) if self._last_navsat else self.sigma_gps_fallback
-        sigma_match, d_best, gap, dists_sorted = self._sigma_match_from_candidates(cand_edges)
+        sigma_gps = (
+            self._sigma_gps_from_navsat(self._last_navsat)
+            if self._last_navsat
+            else self.sigma_gps_fallback
+        )
+        sigma_match, d_best, gap, dists_sorted = self._sigma_match_from_candidates(
+            cand_edges
+        )
 
         best_cand = self._best_candidate_edge(cand_edges)
-        sigma_map = self._sigma_map_from_candidate_edge(best_cand) if best_cand else float(self.sigma_osm_base)
+        sigma_map = (
+            self._sigma_map_from_candidate_edge(best_cand)
+            if best_cand
+            else float(self.sigma_osm_base)
+        )
 
         sigma_perp = math.sqrt(sigma_match**2 + sigma_map**2)
         sigma_perp = max(self.sigma_perp_min, min(self.sigma_perp_max, sigma_perp))
         sigma_par = max(self.sigma_par_min, self.sigma_par_factor * sigma_perp)
 
-        rxx, rxy, ryy = self._xy_cov_from_tn(snap.tx, snap.ty, snap.nx, snap.ny, sigma_par, sigma_perp)
-        
+        rxx, rxy, ryy = self._xy_cov_from_tn(
+            snap.tx, snap.ty, snap.nx, snap.ny, sigma_par, sigma_perp
+        )
+
         # Inflate the snap measurement covariance when the map match is unreliable (ambiguous candidates or edge-endpoint sn ap),
         # so the EKF downweights this correction instead of trusting it as strongly as a confident match.
         inflation = 1.0
@@ -291,7 +317,7 @@ class ValhallaVisualizer(Node):
         rxx *= inflation
         rxy *= inflation
         ryy *= inflation
-        
+
         cov6 = self._build_pose_covariance_6x6(rxx, rxy, ryy)
 
         msg = PoseWithCovarianceStamped()
@@ -300,7 +326,9 @@ class ValhallaVisualizer(Node):
         msg.pose.pose.position.x = float(snap.x)
         msg.pose.pose.position.y = float(snap.y)
         msg.pose.pose.position.z = 0.0
-        msg.pose.pose.orientation.w = 1.0  # keep identity; fuse only x/y in robot_localization
+        msg.pose.pose.orientation.w = (
+            1.0  # keep identity; fuse only x/y in robot_localization
+        )
         msg.pose.covariance = cov6
 
         gps_lon = float(self._last_navsat.longitude)
@@ -308,13 +336,15 @@ class ValhallaVisualizer(Node):
         gps_x, gps_y = self.lonlat_to_local(gps_lon, gps_lat)
         snap_lat, snap_lon = self.utm_to_lonlat(snap.x, snap.y)
         self.snap_pose_pub.publish(msg)
-        
+
         ts_sec = int(self._last_gps_stamp.sec)
         ts_nsec = int(self._last_gps_stamp.nanosec)
         ts_unix_ns = ts_sec * 1_000_000_000 + ts_nsec
-        
+
         hard_tie_abs = (len(dists_sorted) > 1) and (gap <= self.hard_tie_tol_m)
-        hard_tie_rel = (len(dists_sorted) > 1) and (gap / max(d_best, self._EPS) <= self.hard_tie_rel)
+        hard_tie_rel = (len(dists_sorted) > 1) and (
+            gap / max(d_best, self._EPS) <= self.hard_tie_rel
+        )
         hard_tie = hard_tie_abs or hard_tie_rel
         ambiguous = hard_tie or (sigma_match >= self.sigma_match_ambiguous - 1e-9)
 
@@ -346,7 +376,6 @@ class ValhallaVisualizer(Node):
         snap_param.append_jsonl(self._save_loc)
         self._log_uncertainty(snap_param=snap_param)
 
-
     def _sigma_gps_from_navsat(self, msg: NavSatFix) -> float:
         try:
             cov = list(msg.position_covariance)
@@ -364,7 +393,9 @@ class ValhallaVisualizer(Node):
 
         return math.sqrt(0.5 * (vx + vy))
 
-    def _best_candidate_edge(self, cand_edges: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    def _best_candidate_edge(
+        self, cand_edges: List[Dict[str, Any]]
+    ) -> Optional[Dict[str, Any]]:
         best = None
         best_d = float("inf")
         for e in cand_edges:
@@ -392,7 +423,7 @@ class ValhallaVisualizer(Node):
         if "unpaved" in surface:
             sigma *= 1.5
 
-        length_m = ((edge.get("geo_attributes") or {}).get("length", 0) or 0)
+        length_m = (edge.get("geo_attributes") or {}).get("length", 0) or 0
         try:
             length_m = float(length_m)
         except Exception:
@@ -423,7 +454,11 @@ class ValhallaVisualizer(Node):
 
             way_id = edge_info.get("way_id", None)
 
-            key = shape_key if shape_key else (way_id if way_id is not None else edge_id_value)
+            key = (
+                shape_key
+                if shape_key
+                else (way_id if way_id is not None else edge_id_value)
+            )
             if key is None:
                 key = (edge_info.get("shape"), edge_info.get("names", [None])[0])
 
@@ -452,12 +487,20 @@ class ValhallaVisualizer(Node):
             return float(self.sigma_match_ambiguous), float(d_best), float(gap), dists
 
         conf = max(0.0, min(1.0, gap / (gap + d_best + self._EPS)))
-        self.get_logger().info(f"Confident: {(conf)*100:.3f}%.")
+        self.get_logger().info(f"Confident: {(conf) * 100:.3f}%.")
         sigma_base = max(float(self.sigma_match_floor), float(self.sigma_gps_std))
         sigma_match = sigma_base + (1.0 - conf) * self.sigma_penalty
         return float(sigma_match), float(d_best), float(gap), dists
 
-    def _xy_cov_from_tn(self, tx: float, ty:float, nx:float, ny:float, sigma_par:float, sigma_perp:float) -> Tuple[float, float, float]:
+    def _xy_cov_from_tn(
+        self,
+        tx: float,
+        ty: float,
+        nx: float,
+        ny: float,
+        sigma_par: float,
+        sigma_perp: float,
+    ) -> Tuple[float, float, float]:
         sp2 = float(sigma_par) * float(sigma_par)
         sn2 = float(sigma_perp) * float(sigma_perp)
         rxx = sp2 * tx * tx + sn2 * nx * nx
@@ -465,13 +508,15 @@ class ValhallaVisualizer(Node):
         ryy = sp2 * ty * ty + sn2 * ny * ny
         return float(rxx), float(rxy), float(ryy)
 
-    def _build_pose_covariance_6x6(self, rxx:float, rxy:float, ryy:float) -> List[float]:
+    def _build_pose_covariance_6x6(
+        self, rxx: float, rxy: float, ryy: float
+    ) -> List[float]:
         cov = [0.0] * 36
         cov[0] = rxx
         cov[1] = rxy
         cov[6] = rxy
         cov[7] = ryy
-        
+
         # Set large variances for z/roll/pitch/yaw so downstream filters don’t interpret the unused fields as
         # “perfectly known” (0 variance).
         big = 1e6
@@ -503,7 +548,9 @@ class ValhallaVisualizer(Node):
         t = max(0.0, min(1.0, float(distance_along_edge)))
         target_len = t * total_len
 
-        return self._walk_along_segments_till_target_len_with_frame(local_pts, seg_lengths, target_len)
+        return self._walk_along_segments_till_target_len_with_frame(
+            local_pts, seg_lengths, target_len
+        )
 
     def _compute_segment_lengths(
         self,
@@ -559,7 +606,14 @@ class ValhallaVisualizer(Node):
 
                 # left-hand normal
                 nx, ny = -ty, tx
-                return SnapFrame(float(x_snap), float(y_snap), float(tx), float(ty), float(nx), float(ny))
+                return SnapFrame(
+                    float(x_snap),
+                    float(y_snap),
+                    float(tx),
+                    float(ty),
+                    float(nx),
+                    float(ny),
+                )
 
             acc += seg_len
 
@@ -575,7 +629,14 @@ class ValhallaVisualizer(Node):
             if norm > self._EPS:
                 tx, ty = dx / norm, dy / norm
                 nx, ny = -ty, tx
-                return SnapFrame(float(x_end), float(y_end), float(tx), float(ty), float(nx), float(ny))
+                return SnapFrame(
+                    float(x_end),
+                    float(y_end),
+                    float(tx),
+                    float(ty),
+                    float(nx),
+                    float(ny),
+                )
 
         return SnapFrame(float(x_end), float(y_end), 1.0, 0.0, 0.0, 1.0)
 
@@ -600,7 +661,7 @@ class ValhallaVisualizer(Node):
         return float(x_utm - self.origin_x_utm), float(y_utm - self.origin_y_utm)
 
     def _log_uncertainty(self, snap_param: SnapParameters) -> None:
-        
+
         def fmt_vec2(x: float, y: float, w: int = 7, p: int = 3) -> str:
             return f"({x:{w}.{p}f},{y:{w}.{p}f})"
 
@@ -615,12 +676,14 @@ class ValhallaVisualizer(Node):
             head = xs[:max_n]
             s = ", ".join(f"{float(v):.{p}f}" for v in head)
             if len(xs) > max_n:
-                s += f", …(+{len(xs)-max_n})"
+                s += f", …(+{len(xs) - max_n})"
             return f"[{s}]"
 
         def fmt_R(rxx_: float, rxy_: float, ryy_: float, w: int = 8, p: int = 2) -> str:
-            return f"[[{rxx_:{w}.{p}f},{rxy_:{w}.{p}f}],[{rxy_:{w}.{p}f},{ryy_:{w}.{p}f}]]"
-        
+            return (
+                f"[[{rxx_:{w}.{p}f},{rxy_:{w}.{p}f}],[{rxy_:{w}.{p}f},{ryy_:{w}.{p}f}]]"
+            )
+
         snap = snap_param.snap
         x = snap.x
         y = snap.y
@@ -648,7 +711,6 @@ class ValhallaVisualizer(Node):
 
         self.get_logger().info(msg)
 
-        
     def _update_gps_uncertainty_from_fix(self, msg: NavSatFix) -> None:
         """
         Updates:
@@ -665,7 +727,9 @@ class ValhallaVisualizer(Node):
         # If the matrix is numerically bad, fall back
         tr = float(np.trace(Rxy))
         if not np.isfinite(tr) or tr <= 0:
-            self.R_gps_xy = np.diag([self.sigma_gps_default**2, self.sigma_gps_default**2])
+            self.R_gps_xy = np.diag(
+                [self.sigma_gps_default**2, self.sigma_gps_default**2]
+            )
             self.sigma_gps_std = self.sigma_gps_default
             return
 
@@ -677,7 +741,7 @@ class ValhallaVisualizer(Node):
 
         self.R_gps_xy = Rxy
         self.sigma_gps_std = sigma_equiv
-        
+
 
 def main():
     rclpy.init()

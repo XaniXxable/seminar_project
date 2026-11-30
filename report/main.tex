@@ -7,7 +7,7 @@
 \usepackage[english]{babel}
 \usepackage{datetime}
 \usepackage{amsmath}
-\usepackage{float}
+ \usepackage{float}
 \usepackage{amsfonts}
 \usepackage{amssymb}
 \usepackage{graphicx}
@@ -20,11 +20,14 @@
 \usepackage{ragged2e}
 \usepackage{csquotes}
 \usepackage{placeins}
+\usepackage{tocloft}
 \usepackage[backend=biber,style=ieee,sorting=none]{biblatex}
 \addbibresource{references.bib}
-\graphicspath{{figures/}} 
-
+\graphicspath{{figures/}}
+\raggedbottom
 \begin{document}
+
+% \setlength{\cftbeforesubsecskip}{0.5pt} % Space before subsection entries
 
 \input{titlepage/title_Thesis_TU_Graz}
 \RaggedRight
@@ -38,6 +41,12 @@
 \input{content/methodology.tex}
 \newpage
 \input{content/expirements/overview.tex}
+\newpage
+\input{content/wayfarer/tool.tex}
+\newpage
+\input{content/wayfarer/tool_posibilities.tex}
+\newpage
+\input{content/conclusion.tex}
 \newpage
 \printbibliography
 

@@ -1,9 +1,11 @@
 \subsection{Results for noise level $\alpha = 2\,\mathrm{m}$}
 \label{subsec:alpha2}
 
-Figure~\ref{fig:ape_alpha2} reports results for $\alpha = 2\,\mathrm{m}$. Relative to $\alpha = 1\,\mathrm{m}$, the noisy fixes exhibit increased dispersion,
-and the map-matched output more visibly constrains positions to the road network. The snapped solution can reduce APE when the correct edge is selected, while occasional
-increases in APE can occur when the nearest-edge decision is influenced by nearby parallel segments or intersection geometry.
+Figure~\ref{fig:ape_alpha2} presents the results for the noise level $\alpha$=2m. The box plot compares the APE of noisy GPS fixes against Valhalla map-matched
+(snapped) positions across five uncertainty bins, ranging from low to high uncertainty.
+At this noise level, the GPS fixes exhibit increased dispersion compared to the $\alpha$=1m case, see Section~\ref{subsec:alpha1}. Map matching improves positioning by constraining positions to the
+road network, thereby reducing lateral scatter. The snapped positions (blue) show lower median APE compared to the raw GPS fixes (green), particularly in higher uncertainty bins (Q4 and Q5).
+This demonstrates that map matching effectively reduces positioning errors introduced by noise, even in ambiguous topologies such as parallel roads or intersections.
 
 \begin{figure}[!htbp]
   \centering
@@ -13,6 +15,7 @@ increases in APE can occur when the nearest-edge decision is influenced by nearb
     \caption{$\alpha = 2\,\mathrm{m}$}
     \label{fig:ape_alpha2_sub}
   \end{subfigure}
-  \caption{Absolute position error against ground-truth coordinates for $\alpha = 2\,\mathrm{m}$, comparing noisy GPS fixes to Valhalla map-matched (snapped) positions.}
+  \caption{Box plot of absolute position error (APE) against predicted uncertainty for $\alpha$=2m, comparing noisy GPS fixes (green) to Valhalla map-matched (snapped) positions (blue).
+            The uncertainty bins are ordered from low (Q1) to high (Q5).}
   \label{fig:ape_alpha2}
 \end{figure}

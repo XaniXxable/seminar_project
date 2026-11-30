@@ -1,18 +1,25 @@
 \subsection{Results for noise level $\alpha = 1\,\mathrm{m}$}
 \label{subsec:alpha1}
 
-Figure~\ref{fig:ape_alpha1} shows the low-noise case $\alpha = 1\,\mathrm{m}$. With measurements already close to the truth, map matching tend
-to make small corrections that primarily remove residual lateral scatter by aligning fixes with the road geometry. In this regime, improvements are expected to be modest but
-consistent, and large snapped outliers are less likely unless the local topology is strongly ambiguous.
+Figure~\ref{fig:ape_alpha1} presents the results for the low-noise case with $\alpha = 1$m. The box plot compares the APE of noisy GPS fixes against Valhalla map-matched
+(snapped) positions across five uncertainty bins, ranging from low (left) to high (right) uncertainty.
+In this low-noise regime, the GPS fixes are already close to the ground truth and map matching primarily refines these measurements by reducing residual lateral scatter,
+aligning them more closely with the road geometry. \\
+
+However, this evaluation focuses solely on the impact of map matching of positioning accuracy. In real-world scenarios, localization (i.e., determining the correct road segment or lane) is often
+more critical than raw positioning precision. While map matching may not significant improve absolute position error in low-noise condition, it remains essential for constraining the solution
+to the road network (e.g., "on this road, in this line"), which is indispensable for applications like navigation, traffic analysis or autonomous driving. Thus, map matching should not be
+dismissed as unnecessary for positioning improvement, but rather recognized as a complementary tool for localization, especially when raw GPS accuracy is sufficient but road-level context is required.
 
 \begin{figure}[!htbp]
   \centering
   \begin{subfigure}[b]{0.95\linewidth}
     \centering
     \includegraphics[width=\linewidth]{ape_alpha_1m.jpeg}
-    \caption{$\alpha = 1\,\mathrm{m}$}
+    \caption{$\alpha = 1m$}
     \label{fig:ape_alpha1_sub}
   \end{subfigure}
-  \caption{Absolute position error against ground-truth coordinates for $\alpha = 1\,\mathrm{m}$, comparing noisy GPS fixes to Valhalla map-matched (snapped) positions.}
+  \caption{Box plot of absolute position error (APE) against predicted uncertainty for $\alpha$=1m, comparing noisy GPS fixes (green) to Valhalla map-matched (snapped) positions (blue).
+  The uncertainty bins are ordered from low (left) to high (right).}
   \label{fig:ape_alpha1}
 \end{figure}

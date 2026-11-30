@@ -1,0 +1,31 @@
+\section{Conclusion: Impact of Map Matching Across Noise Levels (1 m to 16 m)}
+\label{sec:conclusion_noise}
+
+The experimental evaluation of map matching under varying noise levels, ranging from low ($\alpha$=1m) to extreme ($\alpha$=16m), reveals key insights into its effectiveness
+in refining GPS position accuracy. The results demonstrate a clear trade-off between noise-induced uncertainty and the reliability of snapped corrections:
+
+\begin{itemize}
+    \item Low-noise regime ($\alpha$=1m):
+    Map matching provides barely any improvements, primarily by reducing lateral scatter and aligning fixes with road geometry. The snapped positions exhibit
+    lower median APE compared to raw GPS fixes, particularly in higher uncertainty bins. This suggests that, in near-ideal conditions, map matching contributes little to
+    improving positioning precision, but instead enriches the localization estimate with semantic road-level context, such as road segment or intersection identification.
+
+    \item Moderate-noise regimes ($\alpha$=2m,4m, 8m):
+    As noise increases, the dispersion of raw GPS fixes grows and map matching becomes more influential in constraining positions to the road network. While snapped solutions often
+    reduce APE when the correct edge is selected, they also introduce occasional outliers, especially in ambiguous topologies (e.g., parallel roads, intersections, or ramps).
+    These cases highlight the importance of match confidence as a gating mechanism for downstream fusion, ensuring that only high-confidence corrections are propagated.
+
+    \item Extreme-noise regime ($\alpha$=16m):
+    The challenges of map matching become pronounced, as noisy observations may align with multiple plausible road segments. While correct snaps can yield significant error reductions,
+    incorrect edge selections can amplify errors. In such scenarios, conservative use of snapped measurements, supported by temporal constraints (e.g., edge continuity over time)
+    and confidence-based filtering, is critical to mitigate risk in state estimation.
+\end{itemize}
+
+The experimental evaluation highlights three critical insights into the performance of map matching across noise levels. First, error reduction versus amplification reveals that map matching
+delivers the greatest benefits in low-to-moderate noise conditions ($\alpha \leq$ 8 m), where it effectively minimizes lateral dispersion by aligning GPS fixes to road geometry. However, in high-noise scenarios
+($\alpha \geq$ 16 m), its effectiveness declines without robust confidence metrics or supplementary constraints, risking error amplification rather than correction. Second, its context-dependent performance
+underscores
+a strong sensitivity to local topology, while well spaced roads enable consistent improvements, dense urban environments or complex intersections introduce ambiguities that heighten the likelihood of misalignment.
+Finally, for downstream integration in precision, demanding applications such as autonomous navigation or real-time tracking, snapped positions must be weighted by confidence and integrated with temporal smoothing
+techniques to filter out unreliable corrections, ensuring robustness in dynamic operational contexts.
+

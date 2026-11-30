@@ -1,0 +1,125 @@
+\subsection{Route Computation}
+\label{sec:route_computation_usage}
+This section provides a step-by-step guide on how to use the ROS 2 action server for route computation with the Valhalla routing engine.
+
+\subsection{Sending a Route Request}
+You can send a route computation request to the action server using the ROS 2 CLI or a custom node. Below is an example of sending a goal:
+
+\begin{verbatim}
+ros2 action send_goal /valhalla/compute_route ros2_valhalla_msg/action/ComputeRoute "
+{
+    request_id: 'route_123',
+    start: {
+        header: {
+            stamp: {sec: 0, nanosec: 0},
+            frame_id: 'map'
+        },
+        point: {
+            lat: 47.058275,
+            lon: 15.455773,
+            alt: 0.0
+        }
+    },
+    goal: {
+        header: {
+            stamp: {sec: 0, nanosec: 0},
+            frame_id: 'map'
+        },
+        point: {
+            lat: 47.07307775351743,
+            lon: 15.41746730940318,
+            alt: 0.0
+        }
+    },
+    costing: {
+        costing_option: 0,
+        avoid_highways: true,
+        avoid_tolls: false,
+        avoid_ferries: true
+    },
+    search_radius: 100.0
+}"
+\end{verbatim}
+
+\subsection{Result Summary}
+When the processing is complete, the client receives a detailed result containing the computed route, enriched with valuable metadata. The response includes a
+structured output with the following key fields:
+
+\begin{verbatim}
+Result:
+    request_id: route_123
+    ok: true
+    status_message: Route computed successfully
+    error_code: ''
+    total_length_m: 4609.0
+    total_time_s: 379.645
+    shape:
+        header:
+            stamp: {sec: 0, nanosec: 0}
+            frame_id: ''
+        points: []
+        precision: 6
+    raw_json: '{
+        "trip": {
+            "locations": [
+                {
+                    "type": "break",
+                    "lat": 47.058275,
+                    "lon": 15.455773,
+                    "original_index": 0
+                },
+                {
+                    "type": "break",
+                    "lat": 47.073077,
+                    "lon": 15.417467,
+                    "side_of_street": "left",
+                    "original_index": 1
+                }
+            ],
+            "legs": [
+                {
+                    "maneuvers": [
+                        {
+                            "type": 1,
+                            "instruction": "Drive southwest on Sandgasse.",
+                            "street_names": ["Sandgasse"],
+                            "time": 27.669,
+                            "length": 0.23,
+                            "begin_shape_index": 0,
+                            "end_shape_index": 9
+                        },
+                        {
+                            "type": 10,
+                            "instruction": "Turn right onto Münzgrabenstraße.",
+                            "street_names": ["Münzgrabenstraße"],
+                            "time": 6.835,
+                            "length": 0.071,
+                            "begin_shape_index": 9,
+                            "end_shape_index": 12
+                        },
+                        ...
+                    ]
+                }
+            ],
+            "summary": {
+                "has_time_restrictions": false,
+                "has_toll": false,
+                "has_highway": false,
+                "has_ferry": false,
+                "min_lat": 47.055729,
+                "min_lon": 15.417523,
+                "max_lat": 47.073206,
+                "max_lon": 15.45578,
+                "time": 379.645,
+                "length": 4.609,
+                "cost": 756.083
+            },
+            "status_message": "Found route between points",
+            "status": 0,
+            "units": "kilometers",
+            "language": "en-US"
+        }
+    }'
+
+Goal finished with status: SUCCEEDED
+\end{verbatim}

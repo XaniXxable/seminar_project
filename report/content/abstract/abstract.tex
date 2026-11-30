@@ -1,1 +1,11 @@
 \section{Abstract}
+
+This report investigates the integration of Valhalla's offline routing and Meili map matching into an Extended Kalman Filter (EKF) framework to enhance the robustness of localization in robotic systems.
+While traditional positioning methods relying on GNSS and vehicle telemetry, they often suffer from drift and inaccuracies, particularly in urban environments with high noise levels, this work evaluates the
+effectiveness of map matching as a pseudo-measurement to constrain the robot's localized state to the road network, thereby improving accuracy.
+The experimental evaluation spans noise levels from 1 meter to 16 meters, demonstrating that map matching significantly reduces lateral dispersion and aligns GPS fixes with road geometry in low-to-moderate
+noise conditions ($\alpha \leq$ 8 m). However, in high-noise scenarios ($\alpha \geq$ 16 m), the effectiveness of map matching diminishes due to increased ambiguity in road segment selection, risking error
+amplification. The results underscore the importance of confidence-weighted map-matching corrections and temporal smoothing to ensure reliable state estimation.
+Additionally, the report introduces the wayfarer ROS 2 package, which facilitates seamless integration of Valhalla's offline routing and map-matching services into robotic systems. The package provides a
+modular, real-time interface for map-matching requests, uncertainty handling and visualization, making it a valuable tool for autonomous navigation and EKF-based localization applications.
+

@@ -1,0 +1,83 @@
+\subsection{Attribute Trace}
+\label{sec:wayfarer_attribute_trace_usage}
+This section provides a step-by-step guide on how to use the \texttt{wayfarer} package in a ROS 2 workflow.
+
+\subsection{Sending a Map-Matching Request}
+You can send a map-matching request to the \texttt{wayfarer} action server using the ROS 2 CLI or a custom node. Here is an example of sending a goal:
+
+\begin{verbatim}
+ros2 action send_goal /valhalla/compute_trace_attributes \
+ros2_valhalla_msg/action/ComputeTraceAttributes "
+{
+    request_id: 'test_request',
+    costing: {costing_option: 3},
+    shape_match: {shape_match_option: 2},
+    search_radius: 6,
+    shape: [
+        {
+        fix: {
+            header: {stamp: {sec: 0, nanosec: 0}, frame_id: 'map'},
+            point: {lat: 47.058275, lon: 15.455773}
+        },
+        accuracy_m: 1.0,
+        covariance: {cov: [1.0, 0.0, 0.0, 1.0], frame: 'map'},
+        source_topic: 'topic_name',
+        source_seq: 0
+        },
+        {
+        fix: {
+            header: {stamp: {sec: 0, nanosec: 0}, frame_id: 'map'},
+            point: {lat: 47.058280, lon: 15.455780}
+        },
+        accuracy_m: 1.0,
+        covariance: {cov: [1.0, 0.0, 0.0, 1.0], frame: 'map'},
+        source_topic: 'topic_name',
+        source_seq: 1
+        }
+    ],
+    edge_filters: {
+        attributes: 1786145685494,
+        action: {include: true}
+    }
+}"
+\end{verbatim}
+
+\subsection{Visualizing Results}
+When the processing is complete, the client receives a detailed result containing a snapshot of the current position, enriched with valuable metadata.
+The response includes a structured output with the following key fields:
+
+\begin{verbatim}
+    Result:
+        request_id: test_request
+    ok: true
+    status_message: Trace attributes computed successfully
+    error_code: ''
+    confidence_score: 0.0
+    country: ''
+    state: ''
+    matched_points: []
+    edges:
+    - way_id: 71928735
+        valhalla_id: 18446744071702604906
+        length_m: 0.0
+        distance_from_start_node: 0.0
+        road_class:
+            road_class: 7
+        travers:
+            traversability: 2
+        surface:
+            surface: 0
+        use:
+            use: 2
+        drive_on_right: true
+        speed_m: 5.0
+        roundabout: false
+        bridge: false
+        tunnel: false
+        forward: true
+
+    Goal finished with status: SUCCEEDED
+\end{verbatim}
+
+
+

@@ -1,0 +1,67 @@
+\section{ROS 2 Integration with Valhalla Using the \texttt{wayfarer} Package}
+\label{chap:wayfarer_integration}
+
+As part of the seminar project, the \texttt{wayfarer} ROS 2 package was developed to facilitate seamless interaction with Valhalla's map-matching and routing services directly within the ROS 2 environment.
+This package addresses the need for a robust, real-time interface between ROS 2 and Valhalla, enabling users to leverage Valhalla's powerful map-matching capabilities without leaving the ROS 2 ecosystem.
+This integration is particularly valuable for applications such as autonomous vehicle localization and navigation, where real-time feedback and robust localization are critical.\\
+\vspace{\baselineskip}
+The \texttt{wayfarer} package serves as a bridge between ROS 2 and Valhalla, providing a standardized interface for sending map-matching requests and receiving responses. This simplifies the development
+of navigation pipelines, allowing for efficient and reliable localization using Valhalla's services.
+
+\section{Architecture of the \texttt{wayfarer} Package}
+\label{sec:wayfarer_architecture}
+The \texttt{wayfarer} package is designed with modularity and real-time performance in mind. Its architecture consists of the following key components:
+
+\begin{itemize}
+    \item \textbf{ROS 2 Action Server}: Handles requests for map-matching and trace attribute computations. Users can send goals to this server to request map-matching for a sequence of GPS fixes.
+    \item \textbf{ROS 2 Topics and Services}: Publishes and subscribes to topics for GPS data, map-matched poses and feedback.
+    \item \textbf{Valhalla Client}: A wrapper around Valhalla's APIs (e.g., \texttt{trace\_attributes}, \texttt{locate}) to send requests and parse responses.
+    \item \textbf{Uncertainty Handling}: Incorporates covariance estimation and inflation mechanisms to ensure robust map-matching under noisy conditions.
+\end{itemize}
+
+The package processes noisy GPS data, sends it to Valhalla for map-matching and publishes the results as ROS 2 messages, such as \texttt{PoseWithCovarianceStamped}, for use in downstream tasks like state estimation
+or path planning.
+
+\section{Flow Diagram: ROS 2 and Valhalla Interaction}
+\label{sec:wayfarer_flow_diagram}
+Figure~\ref{fig:wayfarer_flow} illustrates the interaction between ROS 2 nodes and Valhalla via the \texttt{wayfarer} package. The diagram highlights the flow of data from noisy GPS inputs to map-matched outputs.
+
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{wayfarer_flow_diagram.jpg}
+        \caption{Flow diagram for retrieving trace attributes, where the client requests trace data via an action server and Valhalla returns a map-matched response.}
+        \label{fig:wayfarer_flow_attribute_trace}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{wayfarer_flow_diagram_route.jpg}
+        \caption{Flow diagram for computing a route, where the client requests a route via an action server and Valhalla provides the route response.}
+        \label{wayfarer_flow_route}
+    \end{subfigure}
+    \caption{Interaction workflows between ROS 2 and Valhalla using the wayfarer package.}
+    \label{fig:wayfarer_flow}
+\end{figure}
+
+\section{Key Features of the \texttt{wayfarer} Package}
+\label{sec:wayfarer_features}
+The \texttt{wayfarer} package offers several features that make it a powerful tool for ROS 2 users:
+
+\begin{itemize}
+    \item \textbf{Action-Based Interface}: Users can send goals to the \texttt{wayfarer} action server to request map-matching for a sequence of GPS fixes. The server provides feedback (e.g., progress,match confidence)
+                                            and a final result (map-matched trajectory).
+    \item \textbf{Real-Time Performance}: Optimized for low-latency operation, making it suitable for real-time applications.
+    \item \textbf{Modular Design}: Users can extend the package to include custom logic for handling Valhalla responses or integrating additional sensors.
+\end{itemize}
+
+\subsection{Launching the \texttt{wayfarer} Node}
+To start the \texttt{wayfarer} node, use the following command:
+\begin{verbatim}
+    ros2 launch valhalla_wayfarer valhalla_wayfarer.launch.py
+\end{verbatim}
+
+\input{content/wayfarer/attribute_trace.tex}
+
+\input{content/wayfarer/route.tex}

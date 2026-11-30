@@ -1,0 +1,18 @@
+\section{Conclusion}
+
+The integration of Valhalla/Meili map matching into an EKF framework presents a promising approach to enhance vehicle localization, particularly in environments
+where GNSS signals are noisy or intermittent. The experimental results reveal that map matching is most effective in low-to-moderate noise conditions
+($\alpha \leq$ 8 m), where it consistently reduces lateral scatter and aligns GPS fixes with road geometry. Even if the GPS signal outperforms map matching, its localization information is
+still crucial for determining road-specific constraints. However, in high-noise scenarios ($\alpha \geq$ 16 m),
+the risk of error amplification increases due to the ambiguity in selecting the correct road segment. This highlights the need for confidence-weighted
+corrections and temporal smoothing to mitigate unreliable updates.\\
+\vspace{\baselineskip}
+The wayfarer ROS 2 package further extends the practical applicability of this approach by providing a robust, real-time interface for integrating Valhalla's
+map-matching and routing services into robotic systems. Its modular design, uncertainty handling and visualization capabilities make it a versatile tool for
+autonomous navigation, localization and path planning.\\
+\vspace{\baselineskip}
+In summary, while map matching offers significant benefits for refining GPS-based localization, its deployment must carefully consider noise levels, topological
+ambiguity and downstream requirements to balance accuracy and reliability.\\
+\vspace{\baselineskip}
+Future work could explore adaptive confidence thresholds and advanced filtering
+techniques to further improve robustness in dynamic operational contexts.\\

@@ -1,0 +1,180 @@
+\section{Possibilities with Valhalla Tools on a Robot}
+\label{sec:valhalla_robot_applications}
+
+This section outlines the possibilities and use cases for both the \textbf{Route Computation} and \textbf{Trace Attributes} tools in a robotic context, particularly
+when integrated with ROS 2 and the Valhalla routing engine.
+
+\subsection{Possibilities with Route Computation on a Robot}
+\label{subsec:route_computation_possibilities}
+
+The integration of Route Computation and Trace Attributes tools within a robotic system, particularly when combined with ROS 2 and the Valhalla routing engine,
+unlocks a wide range of advanced capabilities for autonomous navigation and environmental interaction. Route Computation enables robots to autonomously plan optimal
+paths between waypoints, dynamically replan routes in response to obstacles or changing conditions and optimize for energy efficiency, time, or avoidance of
+specific areas such as highways or tolls. This functionality is particularly valuable for applications like delivery robots, search and rescue drones
+and industrial inspection systems, where precise and adaptive navigation is critical. Additionally, the tool can be seamlessly integrated with sensor data,
+such as GPS and LiDAR, to enhance real-time localization and obstacle avoidance, while also providing human-robot interaction features like voice guidance and
+visual feedback for monitoring and control.
+
+\subsection{Possibilities with Trace Attributes on a Robot}
+\label{subsec:trace_attributes_possibilities}
+
+Trace Attributes significantly enhance a robot's ability to perform precise map matching and localization by aligning noisy GPS traces with
+accurate map data, thereby improving the robot's understanding of its environment. This tool allows for detailed environmental analysis, such as extracting road
+attributes like speed limits, surface types and road classes, which can be used to adapt the robot's movement to different terrains. Trace Attributes also
+facilitate data enrichment by combining sensor inputs with map metadata, ensuring regulatory compliance and detecting potential hazards. When used together,
+these tools enable adaptive behaviors like dynamic speed adjustment and route validation, making them indispensable for applications in autonomous delivery,
+agricultural robotics and industrial inspections. The technical integration of these tools within ROS 2 further enhances their utility, allowing for robust
+navigation, state estimation and real-time decision-making in complex and dynamic environments.
+
+\subsection{EKF State Estimation with Map-Matched Pseudo-Measurements}
+
+The map-matched poses produced by the \texttt{wayfarer} package are not merely 
+diagnostic outputs, they can be directly injected into a state estimator as 
+pseudo-measurements to actively correct accumulated drift. To illustrate this, 
+consider a concrete single-step EKF update in which the snapped 
+\texttt{PoseWithCovarianceStamped} published by the \texttt{wayfarer} node serves 
+as the measurement input.
+
+The key insight, established in Section~\ref{sec:experiments}, is that the map-matching pipeline already 
+produces an \emph{anisotropic} covariance matrix $R$ whose perpendicular component 
+$\sigma_\perp$ reflects the strong lateral constraint imposed by the road geometry, 
+while the parallel component $\sigma_\parallel$ encodes the weaker longitudinal 
+uncertainty along the matched edge. This structure maps directly onto the EKF 
+measurement covariance without any additional transformation, the \texttt{wayfarer} 
+node delivers the full $R_{xx}$, $R_{xy}$, $R_{yy}$ block in the global frame, 
+ready for filter ingestion. Furthermore, the covariance inflation mechanism 
+described in Section~\ref{sec:experiments}. Triggered by ambiguous matches or snaps near edge 
+endpoints, provides a natural gating signal, such as a highly inflated $R$ automatically 
+reduces the Kalman gain, softening or effectively suppressing unreliable corrections 
+without discarding the measurement entirely.
+
+The following worked example demonstrates one update step for a 2D pose state 
+with yaw $\psi$, using an anisotropic measurement covariance consistent with the 
+pipeline's output. Both the nominal fusion case and the handling of a potentially 
+incorrect map-matched heading are shown.
+
+\subsubsection{State Definition}
+
+We use a 2D pose with yaw:
+\[
+\mathbf{x} =
+\begin{bmatrix} x \\ y \\ \psi \end{bmatrix}
+\]
+
+\subsubsection{Prior (Prediction Step)}
+
+Predicted state and standard deviations:
+\[
+\hat{\mathbf{x}}_{k|k-1} =
+\begin{bmatrix} 100.0\,\text{m} \\ 5.0\,\text{m} \\ 0^\circ \end{bmatrix},
+\quad
+\sigma_x = 4\,\text{m},\quad \sigma_y = 4\,\text{m},\quad 
+\sigma_\psi = 5^\circ = 0.0873\,\text{rad}
+\]
+\[
+P_{k|k-1} = \mathrm{diag}(16,\ 16,\ 0.00762)
+\]
+
+\subsubsection{Measurement (Valhalla Map-Matched)}
+
+The \texttt{wayfarer} node returns a snapped position and the local Frenet-frame 
+tangent direction. Suppose the matched edge runs at $\theta = 10^\circ$ from the 
+$x$-axis, with:
+\[
+\sigma_\perp = 1.5\,\text{m},\quad \sigma_\parallel = 5.0\,\text{m}
+\]
+This reflects the core property of map matching: lateral position is constrained 
+much more tightly than longitudinal progress along the edge.
+
+Rotating into the global $x$-$y$ frame (with $c = \cos\theta$, $s = \sin\theta$):
+\[
+R_{xx} = \sigma_\perp^2 s^2 + \sigma_\parallel^2 c^2 \approx 24.49,\quad
+R_{yy} = \sigma_\perp^2 c^2 + \sigma_\parallel^2 s^2 \approx 2.47,\quad
+R_{xy} = (\sigma_\parallel^2 - \sigma_\perp^2)\,sc \approx 3.70
+\]
+For yaw, the map-matched edge direction provides $\psi_\text{meas} = 2^\circ = 
+0.0349\,\text{rad}$ with $\sigma_\psi = 10^\circ = 0.1745\,\text{rad}$:
+\[
+R =
+\begin{bmatrix}
+24.49 & 3.70 & 0 \\
+3.70 & 2.47 & 0 \\
+0 & 0 & 0.03046
+\end{bmatrix},
+\quad
+\mathbf{z} =
+\begin{bmatrix} 100.5 \\ 5.2 \\ 0.0349 \end{bmatrix}
+\]
+
+Note that the off-diagonal term $R_{xy}$ is non-zero, capturing the coupling 
+between $x$ and $y$ uncertainty introduced by the edge orientation. This is 
+precisely what the \texttt{main.py} pipeline computes and publishes.
+
+\subsubsection{EKF Update}
+
+Innovation:
+\[
+\tilde{\mathbf{y}} = \mathbf{z} - \hat{\mathbf{x}}_{k|k-1} =
+\begin{bmatrix} 0.5 \\ 0.2 \\ 0.0349 \end{bmatrix}
+\]
+
+Innovation covariance:
+\[
+S = P_{k|k-1} + R =
+\begin{bmatrix}
+40.49 & 3.70 & 0 \\
+3.70 & 18.47 & 0 \\
+0 & 0 & 0.03808
+\end{bmatrix}
+\]
+
+Kalman gain $K = P_{k|k-1} \cdot S^{-1}$ (positional block, approximate):
+\[
+K_{xx} \approx 0.398,\quad K_{xy} \approx -0.080,\quad
+K_{yx} \approx -0.013,\quad K_{yy} \approx 0.862,\quad
+K_{\psi\psi} \approx 0.200
+\]
+
+State update:
+\[
+\hat{\mathbf{x}}_{k|k} = \hat{\mathbf{x}}_{k|k-1} + K\tilde{\mathbf{y}}
+\approx
+\begin{bmatrix} 100.183\,\text{m} \\ 5.344\,\text{m} \\ 0.00698\,\text{rad} 
+\end{bmatrix}
+=
+\begin{bmatrix} 100.183\,\text{m} \\ 5.344\,\text{m} \\ 0.4^\circ \end{bmatrix}
+\]
+
+Compared to a naive isotropic $R = \mathrm{diag}(25, 25, 0.030)$, the anisotropic 
+covariance shifts more correction weight onto the $y$ component (perpendicular to 
+the edge), where map matching has the highest confidence. This is the direct 
+benefit of the Frenet-frame covariance construction from Section~\ref{sec:experiments}.
+
+\subsubsection{Handling Unreliable Map-Matched Yaw}
+
+A key failure mode is an incorrect heading from the map matcher — for example, 
+when the vehicle is snapped to the wrong direction of a two-way road. Two 
+strategies mirror the mechanisms already present in the pipeline:
+
+\paragraph{Option 1: Hard Rejection (Innovation Gate).}
+Reject the full measurement if the yaw innovation exceeds a threshold:
+\[
+|\psi_\text{EKF} - \psi_\text{meas}| > 15^\circ
+\implies \text{discard update}
+\]
+This protects against gross mismatches, especially at high noise levels 
+($\alpha \geq 8\,\text{m}$) where Section~\ref{subsec:alpha8} and Section~\ref{subsec:alpha16} show the error 
+distribution becomes heavy-tailed.
+
+\paragraph{Option 2: Covariance Inflation (Soft Downweighting).}
+Inflate the yaw measurement uncertainty instead of discarding the positional 
+correction:
+\[
+\sigma_\psi = 45^\circ = 0.7854\,\text{rad},\quad
+R_{\psi\psi} = 0.617
+\]
+\[
+K_{\psi\psi} = \frac{0.00762}{0.00762 + 0.617} \approx 0.012
+\]
+The yaw correction is reduced to less than $2\%$ of its nominal value, while the 
+positional update (which may still be valid) proceeds normally.

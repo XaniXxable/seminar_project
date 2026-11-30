@@ -1,0 +1,55 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36" version="29.6.1">
+  <diagram name="Page-1" id="mxsKXkI-Gaor6egKPKqy">
+    <mxGraphModel dx="1181" dy="638" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="8bv_0zhA3zjv13tAl_MI-3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Client" vertex="1">
+          <mxGeometry height="60" width="120" x="60" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="8bv_0zhA3zjv13tAl_MI-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Wayfarer Package" vertex="1">
+          <mxGeometry height="60" width="120" x="430" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="8bv_0zhA3zjv13tAl_MI-13" edge="1" parent="1" source="8bv_0zhA3zjv13tAl_MI-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="8bv_0zhA3zjv13tAl_MI-4" value="&lt;code class=&quot;font-weight-400 bg-state-ghost-hover rounded-md p-1 text-sm whitespace-normal&quot; data-testid=&quot;code-block&quot;&gt;route Response&lt;/code&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="650" y="320" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8bv_0zhA3zjv13tAl_MI-6" parent="1" style="ellipse;shape=cloud;whiteSpace=wrap;html=1;" value="Valhalla Service" vertex="1">
+          <mxGeometry height="90" width="140" x="530" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="8bv_0zhA3zjv13tAl_MI-9" edge="1" parent="1" source="8bv_0zhA3zjv13tAl_MI-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.55;entryY=0.95;entryDx=0;entryDy=0;entryPerimeter=0;" target="8bv_0zhA3zjv13tAl_MI-6" value="&lt;code class=&quot;font-weight-400 bg-state-ghost-hover rounded-md p-1 text-sm whitespace-normal&quot; data-testid=&quot;code-block&quot;&gt;route&amp;nbsp;&lt;/code&gt;&lt;code class=&quot;font-weight-400 bg-state-ghost-hover rounded-md p-1 text-sm whitespace-normal&quot; data-testid=&quot;code-block&quot;&gt;Request&lt;/code&gt;">
+          <mxGeometry relative="1" x="-0.6819" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8bv_0zhA3zjv13tAl_MI-18" edge="1" parent="1" source="8bv_0zhA3zjv13tAl_MI-15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=1;entryY=0.5;entryDx=0;entryDy=0;startArrow=classic;startFill=1;" target="8bv_0zhA3zjv13tAl_MI-3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="380" y="460" />
+              <mxPoint x="380" y="460" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8bv_0zhA3zjv13tAl_MI-15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;" value="Action Server" vertex="1">
+          <mxGeometry height="60" width="120" x="470" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="8bv_0zhA3zjv13tAl_MI-17" edge="1" parent="1" source="8bv_0zhA3zjv13tAl_MI-15" style="endArrow=block;dashed=1;endFill=0;endSize=12;html=1;rounded=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="8bv_0zhA3zjv13tAl_MI-4" value="">
+          <mxGeometry relative="1" width="160" as="geometry">
+            <Array as="points">
+              <mxPoint x="530" y="410" />
+              <mxPoint x="490" y="410" />
+            </Array>
+            <mxPoint x="350" y="430" as="sourcePoint" />
+            <mxPoint x="510" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8bv_0zhA3zjv13tAl_MI-22" connectable="0" parent="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="ros2_valhalla_msg/action/ComputeRoute&amp;nbsp;" vertex="1">
+          <mxGeometry x="330" y="450" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
